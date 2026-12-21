@@ -1,0 +1,676 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#08051a">
+  <title>VoidCaster · 虛空施法者</title>
+  <link rel="icon" href="assets/star.svg">
+  <style>@font-face {
+  font-family: Cinzel;
+  src: url("assets/Cinzel.ttf") format("truetype");
+  font-weight: 400 900;
+  font-display: swap;
+}
+:root {
+  color-scheme: dark;
+  --gold: #f5d698;
+  --paper: #fff2cd;
+  --serif: Cinzel, "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+  --height: 100svh;
+  --size: min(102vw, 65svh, 760px);
+}
+* {box-sizing: border-box}
+body {
+  margin: 0;
+  background: #070517 url("assets/void.png") center/cover fixed no-repeat;
+  color: var(--paper);
+  font-family: var(--serif);
+  user-select: none;
+}
+.defs, .sr {position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)}
+#sky {position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none}
+button {font: inherit; background: none; border: 0; color: inherit; padding: 0; touch-action: manipulation; cursor: pointer; -webkit-tap-highlight-color: transparent}
+button:focus-visible, .list:focus-visible {outline: 2px solid white; outline-offset: 4px}
+button:disabled {cursor: wait}
+main {
+  position: relative;
+  min-height: var(--height);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+  overflow: hidden;
+  padding: 3svh 0 4svh;
+  gap: 0;
+}
+header, footer {position: relative; text-align: center; z-index: 1}
+h1 {
+  margin: 0;
+  font-weight: 500;
+  font-size: min(10vw, 6.8svh, 76px);
+  line-height: 1.24;
+  letter-spacing: .105em;
+  padding-left: .105em;
+  background: linear-gradient(#e9b768 5%,#fffbe6 42%,#e2b776 78%,#98622b);
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 14px #f6b46738);
+}
+.ornament, .odds {display: flex; align-items: center; justify-content: center; gap: 1.2em}
+.ornament {font-size: clamp(13px,1.8svh,19px); color: var(--gold); letter-spacing: .5em; margin-top: .2em; padding-left: .5em}
+.ornament::before,.ornament::after {
+  content: ""; width: 5.4em; height: 9px;
+  background: linear-gradient(90deg, #d8a86100, #e7bf83);
+  clip-path: polygon(0 46%,84% 46%,91% 0,100% 50%,91% 100%,84% 54%,0 54%);
+}
+.ornament::after {transform: scaleX(-1)}
+.tools {display: flex; gap: 12px; position: absolute; z-index: 3; right: max(18px,3vw); top: max(18px,3svh)}
+.tools button,#close {
+  display: grid; place-items: center; width: 44px; height: 44px;
+  color: #ecd5aa; background: #0e0b21a8; border: 1px solid #dcbf8069; border-radius: 50%;
+}
+.tools svg,#close svg {width: 22px; height: 22px; stroke: currentColor; stroke-width: 1.5; fill: none; stroke-linecap: round; stroke-linejoin: round}
+.tools button:hover,#close:hover,#back:hover {color: #fff4c6; background-color: #382650; border-color: var(--gold)}
+#sound[aria-pressed=true] .mute,#sound[aria-pressed=false] .wave {display: none}
+#stage {width: var(--size); height: var(--size); position: relative; display: grid; place-items: center}
+#seal {width: 100%; height: 100%; position: absolute; pointer-events: none}
+#cast {
+  position: absolute; width: 40%; aspect-ratio: 1; border-radius: 50%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background:
+    radial-gradient(ellipse at 50% 116%, #fff9de 1%, #f6bdff 10%, #a34bff99 20%, transparent 45%),
+    radial-gradient(closest-side, #1b0c39c4 28%, #4f169680 72%, #bc85ff75 93%, #ffe4be 99%, #8e56c9),
+    url("assets/void.png") 5% 51% / 260% auto;
+  box-shadow: 0 0 6px 1px #f2e2ff, 0 0 24px 7px #8a40ff, 0 0 80px 14px #7925fa8f, inset 0 0 16px 3px #d19cff;
+  text-shadow: 0 2px 6px #210332,0 0 14px #f9c78c8c;
+  transition: filter .24s, transform .24s;
+}
+#cast::before {
+  content:""; position: absolute; inset: 3%; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(ellipse at 41% -8%, #fffafa9e 0%,#f7dfff36 25%,transparent 45%);
+  border-top: 1px solid #ffedce;
+}
+#cast::after {
+  content:""; position: absolute; inset: -4%; pointer-events: none; border-radius: 50%;
+  background: conic-gradient(from 30deg,#98613b,#ffe9ab,#b2753e,#fff8c7,#9b6532,#fcce8d,#98613b);
+  mask: radial-gradient(closest-side, transparent 96%,black 97%);
+}
+@media (hover:hover) {
+  #cast:enabled:hover {filter: brightness(1.22); transform: scale(1.04)}
+  .choices button:enabled:hover {color: #fff6d8; background-color: #51366980}
+}
+#cast:active {transform: scale(.97)}
+#cast .sigil {width: 35%; margin-top: -7%; color: #fff2c3; filter: drop-shadow(0 0 7px #ffcf86)}
+#answer {font-size: calc(var(--size)*.064); font-weight: 600; letter-spacing: .16em; padding-left: .16em; line-height: 1.4}
+#action {font-family: Cinzel,serif; font-size: max(10px,calc(var(--size)*.023)); font-weight: 600; letter-spacing: .28em; padding-left: .28em; margin-top: .28em}
+#cast.casting {animation: charge 1.35s ease-in both}
+#cast.win {box-shadow: 0 0 35px #ffd16e,0 0 100px #f68934,inset 0 0 30px 8px #ffb638; background: radial-gradient(#9a4606,#863819 50%,#ffcc71 97%,#fff)}
+#cast.lose {filter: saturate(.42)}
+#cast.lose:hover {filter: saturate(.72) brightness(1.14)}
+#cast.win,#cast.lose {animation: reveal .48s ease-out}
+@keyframes charge {0%{transform: scale(.94)}70%{transform: scale(.98);filter:brightness(1.4)}100%{transform: scale(.81);filter:brightness(2.6)}}
+@keyframes reveal {from{transform: scale(.78);filter:brightness(2.4)}}
+.odds {font-size: clamp(15px,2svh,20px); letter-spacing: .18em; gap: 12px; color: #e9dcc9; margin: 0 0 1.9svh}
+.odds b {font-size: 1.55em; font-weight: 500; line-height: 1.2; color: var(--gold); letter-spacing: .03em}
+.odds b span {font-size:.7em}
+.odds::before,.odds::after {content:"✦"; color: var(--gold); font-size: .7em; margin: 0 4px}
+.choices {
+  display:flex; width:min(84vw,420px); height:clamp(48px,6.7svh,62px);
+  border: 1px solid #96805d; padding: 4px; background:#0f091ed9;
+  border-radius: 40px; box-shadow: 0 4px 18px #060312, inset 0 0 16px #6f44ae33;
+}
+.choices button {
+  flex: 1; display:flex; justify-content:center; align-items:center; gap: .55em;
+  letter-spacing:.1em; color:#d7c8e8; font-size:clamp(15px,2svh,19px); border-radius:40px;
+}
+.choices button[aria-pressed=true] {color:#fff0c0; background:linear-gradient(#664578b0,#392053a8); box-shadow: inset 0 0 0 1px #f7da97,inset 0 0 18px #d7ae643d,0 0 14px #ebbb5730}
+.choices svg {height:1.4em;width:1.4em}
+dialog {
+  color:var(--paper); background:linear-gradient(150deg,#211536f5,#0c081cf7 64%,#1a0f2bef);
+  width:min(92vw,540px); max-height:92svh; border:1px solid #ccac77;
+  padding:28px clamp(16px,5vw,36px) 24px; border-radius:18px; text-align:center;
+  box-shadow: 0 0 80px #8e4acf4f, inset 0 0 42px #a480e317;
+}
+dialog[open] {animation: appear .34s ease-out}
+dialog::backdrop {background:#0503169c; backdrop-filter:blur(6px)}
+#close {position:absolute;top:6px;right:6px;border:none;background:none}
+h2.ornament {font-size:20px;letter-spacing:.22em;margin:0 0 20px}
+h2.ornament::before,h2.ornament::after {width:min(10vw,48px)}
+.metrics {display:grid;grid-template-columns:1fr 1fr;font-size:14px;letter-spacing:.12em;color:#ddceee}
+.metrics div+div {border-left:1px solid #bc8c5b6b}
+.metrics b {display:block;font-size:clamp(29px,7vw,40px);font-weight:500;letter-spacing:.02em;color:#ffe5a3;text-shadow:0 0 14px #ffb73b77}
+#stars {display:grid;grid-template-columns:repeat(40,1fr);gap:2px;padding:16px 0}
+#stars i {height:clamp(3px,.7svh,7px);position:relative}
+#stars i::before {content:"";position:absolute;inset:0;margin:auto;width:3px;height:3px;border-radius:50%;background:#615674}
+#stars .lit::before {background:#fff1be; width:100%; height:100%; clip-path:polygon(50% 0,64% 36%,100% 50%,64% 64%,50% 100%,36% 64%,0 50%,36% 36%); border-radius:0}
+.lit {filter:drop-shadow(0 0 3px #ffae30); animation: twinkle 2s ease-in-out infinite alternate}
+.summary,.list {font:14px/1.6 system-ui,sans-serif;color:#ccbedc;font-variant-numeric:tabular-nums}
+.summary, .list li,.list button,.record {display:flex; align-items:center; justify-content:space-between}
+.summary {padding:4px 0 10px;flex-wrap:wrap;gap:4px}
+.summary input {vertical-align:middle;accent-color:#efcf91}
+.list {padding:0;list-style:none;overflow:auto;margin:0;max-height:23svh;scrollbar-color:#65527e transparent;border-block:1px solid #ae95c53b;user-select:text}
+#records {max-height:55svh}
+.list li+li {border-top:1px solid #a77cc71c}
+.list button,.record,#details li {width:100%;padding:10px 12px;gap:8px}
+.list button:hover {background:#593a6d66}
+.list .hit {background:linear-gradient(95deg,#ae70312b,#46304525);color:#ffe0a0;text-shadow:0 0 8px #fb0a}
+#back {border:1px solid #c39f6b;border-radius:32px;min-height:44px;padding:8px 34px;margin-top:20px;color:var(--gold);letter-spacing:.12em}
+@keyframes appear {from{opacity:0;transform:translateY(12px)}}
+@keyframes twinkle {from{opacity:.65}to{opacity:1;filter:drop-shadow(0 0 5px #ffd05a) brightness(1.45)}}
+@media(max-width:700px) and (orientation:portrait) {
+  :root {--size: min(97vw,54svh)}
+  body {background-image:none}
+  body::before {
+    content:""; position:fixed; left:50%; top:50%; width:100lvh; height:100vw;
+    transform:translate(-50%,-50%) rotate(-90deg);
+    background:linear-gradient(90deg,#08031e4f,#08031e11 40%,#08031e11 63%,#08031e99 84%,#08031e44),url("assets/void.png") center/cover;
+  }
+  main {padding: max(60px,8svh) 0 5svh}
+  .tools {top:10px; right:12px;gap:8px}
+  .ornament {gap:.75em}
+  .ornament::before,.ornament::after {width:3.8em}
+}
+@media(max-height:600px) and (orientation:landscape) {
+  :root {--size:min(60svh,80vw)}
+  main {padding:1svh 0}
+  .odds {margin-bottom:4px}
+  .choices {max-width:350px}
+  header .ornament {display:none}
+}
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after {animation:none!important;transition:none!important}
+}
+</style>
+
+</head>
+<body>
+  <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="star" viewBox="0 0 32 32">
+      <path fill="currentColor" d="M16 0Q17.4 14.6 31 16Q17.4 17.4 16 32Q14.6 17.4 1 16Q14.6 14.6 16 0"/>
+      <path fill="none" stroke="currentColor" d="M16 5L24 16L16 27L8 16Z"/>
+    </symbol>
+    <symbol id="triple" viewBox="0 0 32 32">
+      <use href="#star" width="23" height="28" y="4"/>
+      <use href="#star" width="14" height="14" x="17"/>
+      <use href="#star" width="10" height="10" x="21" y="19"/>
+    </symbol>
+  </svg>
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <div class="tools">
+    <button id="history" aria-label="施法紀錄" title="施法紀錄">
+      <svg viewBox="0 0 24 24"><path d="M3 5v5h5M3.5 10a8.8 8.8 0 1 1 .9 6M12 7v5l3.4 2.4"/></svg>
+    </button>
+    <button id="sound" aria-label="音效" title="音效" aria-pressed="true">
+      <svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="wave" d="M15.5 8a6 6 0 0 1 0 8m2.9-11a10 10 0 0 1 0 14"/><path class="mute" d="M16 10l5 5m-5 0 5-5"/></svg>
+    </button>
+  </div>
+  <main>
+    <header>
+      <h1>VoidCaster</h1>
+      <div class="ornament">虛空施法者</div>
+    </header>
+    <div id="stage">
+      <canvas id="seal" width="1400" height="1400" aria-hidden="true"></canvas>
+      <button id="cast" aria-label="施法一次">
+        <svg class="sigil" viewBox="0 0 100 90" aria-hidden="true">
+          <path d="M50 1 54 32 69 21 60 36 89 41 60 46 69 61 54 50 50 86 46 50 31 61 40 46 11 41 40 36 31 21 46 32Z" fill="currentColor"/>
+          <path d="M50 20 65 41 50 63 35 41Z" stroke="currentColor" fill="none"/>
+          <path d="M50 31 54 41 50 52 46 41Z" fill="#8651cd"/>
+          <use href="#star" x="7" y="16" width="11" height="11"/>
+          <use href="#star" x="78" y="56" width="13" height="13"/>
+        </svg>
+        <strong id="answer">施法</strong>
+        <span id="action">CAST</span>
+      </button>
+    </div>
+    <footer>
+      <div class="odds">命中率 <b>10<span>%</span></b></div>
+      <div class="choices" role="group" aria-label="施法次數">
+        <button data-count="1" aria-pressed="true"><svg><use href="#star"/></svg>單次施法</button>
+        <button data-count="1000" aria-pressed="false"><svg><use href="#triple"/></svg>千次施法</button>
+      </div>
+    </footer>
+  </main>
+  <div class="sr" aria-live="polite" id="live"></div>
+  <dialog aria-labelledby="heading">
+    <button id="close" aria-label="關閉"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <h2 class="ornament" id="heading"></h2>
+    <section id="batch" hidden>
+      <div class="metrics">
+        <div>命中次數<b id="hits"></b></div>
+        <div>實際命中率<b id="rate"></b></div>
+      </div>
+      <div id="stars" aria-hidden="true"></div>
+      <div class="summary">
+        <span id="misses"></span>
+        <label><input id="only" type="checkbox"> 只看命中</label>
+      </div>
+      <ol class="list" id="details" tabindex="0" aria-label="逐次結果"></ol>
+    </section>
+    <section id="past" hidden>
+      <p id="empty">尚無施法紀錄</p>
+      <ol class="list" id="records" aria-label="最近十次施法"></ol>
+    </section>
+    <button id="back">返回法陣</button>
+  </dialog>
+<script>
+'use strict'
+
+// Each ring is drawn once, then rotated independently during the ritual.
+const ritual = (() => {
+  const seal = document.querySelector('#seal')
+  const scene = seal.getContext('2d')
+  const sky = document.querySelector('#sky')
+  const space = sky.getContext('2d')
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)')
+  const tau = 2 * Math.PI
+  const gold = '#efd194'
+  const light = '#ffedbc'
+  const violet = '#d6a1ff'
+  let pen
+  function layer(draw) {
+    const canvas = document.createElement('canvas')
+    canvas.width = canvas.height = 1400
+    pen = canvas.getContext('2d')
+    pen.setTransform(2,0,0,2,700,700)
+    pen.lineJoin = 'round'
+    draw()
+    return canvas
+  }
+  function circle(r, color, width=1, end=tau) {
+    pen.beginPath()
+    pen.arc(0,0,r,0,end)
+    pen.strokeStyle = color
+    pen.lineWidth = width
+    pen.stroke()
+  }
+  function path(points, color, width=1, fill=null) {
+    pen.beginPath()
+    points.forEach(([x,y]) => pen.lineTo(x,y))
+    if (fill) {
+      pen.fillStyle = fill
+      pen.fill()
+    }
+    pen.strokeStyle = color
+    pen.lineWidth = width
+    pen.stroke()
+  }
+  function around(count, draw) {
+    for (let i=0;i<count;i++) {
+      pen.save()
+      pen.rotate(i*tau/count)
+      draw(i)
+      pen.restore()
+    }
+  }
+  function gem(y, w, h, color, fill) {
+    path([[0,y-h],[w,y],[0,y+h],[-w,y],[0,y-h]], color,1.4,fill)
+  }
+  function flare(ctx,x,y,r) {
+    ctx.save()
+    ctx.translate(x,y)
+    ctx.fillStyle='#fff5d1'
+    ctx.shadowColor='#ffbf71'
+    ctx.shadowBlur=10
+    ctx.beginPath()
+    ctx.moveTo(0,-r)
+    for(let i=0;i<4;i++){
+      ctx.quadraticCurveTo(r*.06,-r*.06,r,0)
+      ctx.rotate(Math.PI/2)
+    }
+    ctx.fill()
+    ctx.restore()
+  }
+  const outline = layer(()=>{
+    const halo = pen.createRadialGradient(0,0,132,0,0,320)
+    halo.addColorStop(0,'#7b3bc795')
+    halo.addColorStop(.32,'#32197465')
+    halo.addColorStop(.62,'#150d28a6')
+    halo.addColorStop(1,'#51189300')
+    pen.fillStyle=halo
+    pen.fillRect(-320,-320,640,640)
+    circle(296,'#dab17163')
+    circle(278,gold,1.5)
+    circle(275,'#d99d5880')
+    circle(264,'#f1c57ec9')
+    circle(225,'#eaca8b')
+    circle(221,'#c09453bb')
+    around(144,i=>{
+      path([[0,-268],[0,-(i%3?273:276)]],gold,i%3?1:2)
+      if(i%3===0) gem(-296,1.2,2,'#f4cd87',gold)
+    })
+    around(8,i=>{
+      pen.rotate(Math.PI/8)
+      path([[-69,-270],[-24,-281],[0,-290],[24,-281],[69,-270]],'#e5b572a6')
+      gem(-278,6,12,gold,'#19112d')
+      gem(-278,2,5,light,light)
+    })
+  })
+  // Hand-drawn glyphs keep the runic band independent of installed fonts.
+  const signs = ['0624124226','0026432300','0105244145','0026412145','004022062646','0046264006','0020412446','012003254120','0023430646','0620402303','0224412646','0022432026','0124402602','0641224620','0022432326','0402244026']
+  const runes = layer(()=>{
+    pen.shadowColor='#ffb859'
+    pen.shadowBlur=5
+    around(48,i=>{
+      pen.translate(0,-244)
+      if(i%6===0) {
+        gem(0,6,10,gold,'#3b205c')
+        gem(0,1,4,light,light)
+        return
+      }
+      const glyph=signs[i%signs.length]
+      const pts=glyph.match(/../g).map(v=>[(v[0]-2)*3.3,(v[1]-3)*3.1])
+      path(pts,gold,1.65)
+      if(i%3===0) path([[-5,-12],[5,-12]],gold,1)
+    })
+  })
+  const lattice=layer(()=>{
+    pen.shadowColor='#c776ff'
+    pen.shadowBlur=9
+    around(3,i=>{
+      pen.rotate(-2*i*tau/9)
+      for(const r of [212,219]) {
+        const pts=Array.from({length:4},(_,i)=>[Math.sin(i*tau/3)*r,-Math.cos(i*tau/3)*r])
+        path(pts,r===219?'#f7d7a1':'#c594f7af',r===219?1.6:1)
+      }
+    })
+    around(9,()=>{
+      pen.translate(0,-215)
+      gem(0,4,6,light,'#efbc71')
+    })
+    circle(187,'#dfb3ffab',1)
+    circle(170,gold,1.2)
+    circle(163,'#eecbaa')
+    around(72,i=>{
+      if (i%3===0) gem(-178,2,4,'#f3bbfe','#ffda92')
+      else path([[0,-176],[0,-180]],violet)
+    })
+  })
+  const compass=layer(()=>{
+    around(8,i=>{
+      const large=i%2===0
+      pen.translate(0,-278)
+      pen.scale(large?1:.72,large?1:.72)
+      path([[-37,3],[-17,-6],[0,-47],[17,-6],[37,3],[12,8],[0,38],[-12,8],[-37,3]],gold,1.3,'#170d29')
+      gem(0,14,38,gold,'#301657')
+      path([[0,-46],[4,-15],[0,-7],[-4,-15],[0,-46]],light,.8,gold)
+      pen.shadowBlur=16
+      pen.shadowColor='#ca75ff'
+      gem(0,7,14,light,'#b475f2')
+      gem(-2,3,7,'#ffe9ff','#fff')
+      flare(pen,0,-44,large?17:10)
+    })
+  })
+  let width,height
+  const dust=Array.from({length:240},()=>({
+    x:Math.random(),y:Math.random(),s:Math.random()**4*1.65+.4,phase:Math.random()*tau
+  }))
+  function resize() {
+    width=innerWidth
+    height=innerHeight
+    const ratio=Math.min(devicePixelRatio,2)
+    sky.width=width*ratio
+    sky.height=height*ratio
+    space.setTransform(ratio,0,0,ratio,0,0)
+  }
+  let start=-10000, burst=-10000, duration=1, win=false, angle=0, previous=0
+  function draw(now) {
+    if(!reduce.matches) requestAnimationFrame(draw)
+    if(now-previous<30 && !reduce.matches) return
+    const dt=Math.min(64,now-previous)
+    previous=now
+    const t=now/1000
+    const progress=reduce.matches?1:Math.min(1,(now-start)/duration)
+    const flash=reduce.matches?1:Math.min(1,(now-burst)/950)
+    const energy=Math.sin(progress*Math.PI)
+    angle+=dt*(.000035+energy*.0035)
+    space.clearRect(0,0,width,height)
+    for (const p of dust) {
+      space.globalAlpha=.5+.43*Math.sin(t*1.3+p.phase)
+      space.fillStyle=p.phase<3?'#ffe9a3':'#dfbaff'
+      const x=p.x*width, y=(p.y*height+height-t*p.s*3%height)%height
+      if (p.s>2) flare(space,x,y,6)
+      else space.fillRect(x,y,p.s,p.s)
+    }
+    const ctx=scene
+    ctx.setTransform(2,0,0,2,700,700)
+    ctx.clearRect(-350,-350,700,700)
+    function ring(img,angle,scale=1) {
+      ctx.save()
+      ctx.rotate(angle)
+      ctx.scale(scale,scale)
+      ctx.drawImage(img,-350,-350,700,700)
+      ctx.restore()
+    }
+    ring(outline,angle*.6)
+    ring(lattice,-angle*1.35,1+.06*energy)
+    ring(runes,angle)
+    ring(compass,progress<1?Math.PI*2*(progress*progress*(3-2*progress)):0)
+    ctx.globalCompositeOperation='lighter'
+    for(let i=0;i<36;i++) {
+      const a=angle*(i%2?-1:1)+i*2.4
+      const radius=154+(i*59%162)
+      ctx.globalAlpha=(.5+.5*Math.cos(a*4+t+i))*.85
+      flare(ctx,Math.sin(a)*radius,Math.cos(a)*radius,i%5?4:11)
+    }
+    if(energy>.01 || flash<1) {
+      ctx.globalAlpha=1
+      const r=flash<1?150+flash*185:224
+      const glow=ctx.createRadialGradient(0,0,0,0,0,r+20)
+      glow.addColorStop(0,'transparent')
+      glow.addColorStop(.85,flash<1 && win?'#ffc457aa':'#9143ff99')
+      glow.addColorStop(1,'transparent')
+      ctx.globalAlpha=flash<1?1-flash:energy
+      ctx.fillStyle=glow
+      ctx.fillRect(-350,-350,700,700)
+      for (let i=0;i<90;i++) {
+        const a=i*2.4+angle
+        const dist=flash<1?125+flash*(160+i%7*20):320-(progress*340+i*21)%176
+        flare(ctx,Math.sin(a)*dist,Math.cos(a)*dist,i%6+3)
+      }
+    }
+    ctx.globalAlpha=1
+    ctx.globalCompositeOperation='source-over'
+  }
+  resize()
+  draw(performance.now())
+  window.addEventListener('resize',()=>{resize();if(reduce.matches)draw(performance.now())})
+  reduce.addEventListener('change',()=>draw(performance.now()))
+  return {
+    charge(ms){start=performance.now();duration=ms},
+    reveal(hit){burst=performance.now();win=hit}
+  }
+})()
+
+;
+'use strict'
+
+const get = id => document.getElementById(id)
+const cast = get('cast')
+const historyButton = get('history')
+const sound = get('sound')
+const modes = document.querySelectorAll('[data-count]')
+const dialog = document.querySelector('dialog')
+const key = 'voidcaster.recent'
+let count = 1
+let recent = []
+let current
+let audio
+let fromHistory = false
+
+try {
+  const saved = JSON.parse(localStorage.getItem(key))
+  if (Array.isArray(saved)) {
+    recent = saved.filter(row => typeof row === 'string' && /^(?:[01]|[01]{1000})$/.test(row)).slice(0,10)
+  }
+  if (localStorage.getItem('voidcaster.mute') === 'yes') sound.setAttribute('aria-pressed', 'false')
+} catch { /* Storage may be unavailable in private browsing. */ }
+
+function save(name, value) {
+  try { localStorage.setItem(name, value) } catch { /* Keep this session in memory. */ }
+}
+
+function chime(notes) {
+  if (sound.getAttribute('aria-pressed') === 'false' || !window.AudioContext) return
+  try {
+    audio ??= new AudioContext()
+    if (audio.state === 'suspended') audio.resume().catch(()=>{})
+    notes.forEach((pitch,i) => {
+      const osc = audio.createOscillator()
+      const volume = audio.createGain()
+      const at = audio.currentTime+i*.09
+      osc.frequency.value = pitch
+      volume.gain.setValueAtTime(0,at)
+      volume.gain.linearRampToValueAtTime(.05,at+.025)
+      volume.gain.exponentialRampToValueAtTime(.0001,at+1.5)
+      osc.connect(volume).connect(audio.destination)
+      osc.start(at)
+      osc.stop(at+1.6)
+    })
+  } catch { /* Audio is optional. */ }
+}
+
+sound.onclick = () => {
+  const mute = sound.getAttribute('aria-pressed') === 'true'
+  sound.setAttribute('aria-pressed',String(!mute))
+  save('voidcaster.mute',mute?'yes':'no')
+  if (mute && audio) audio.suspend().catch(()=>{})
+  if (!mute) chime([660,990])
+}
+
+function label(title, subtitle, style='') {
+  cast.className = style
+  get('answer').textContent = title
+  get('action').textContent = subtitle
+}
+
+function ready() {
+  label('施法',count===1?'CAST':'× 1,000')
+  cast.setAttribute('aria-label',count===1?'施法一次':'施法一千次')
+}
+for (const mode of modes) {
+  mode.onclick = () => {
+    count = Number(mode.dataset.count)
+    for (const option of modes) option.setAttribute('aria-pressed',String(mode===option))
+    ready()
+  }
+}
+
+// Ignore the six leftover byte values so each tenth has equal probability.
+function roll(total) {
+  const bytes = new Uint8Array(total)
+  let result = ''
+  while (result.length < total) {
+    crypto.getRandomValues(bytes)
+    for (const byte of bytes) {
+      if (byte < 250) result += byte < 25 ? '1' : '0'
+      if (result.length === total) break
+    }
+  }
+  return result
+}
+const hitCount = bits => bits.split('1').length - 1
+const percent = bits => (hitCount(bits)*100/bits.length).toFixed(1)+'%'
+
+function listResults() {
+  const rows = []
+  for (let i=0;i<current.length;i++) {
+    const hit = current[i] === '1'
+    if (get('only').checked && !hit) continue
+    const number = String(i+1).padStart(4,'0')
+    rows.push('<li class="'+(hit?'hit':'miss')+'"><span>#'+number+'</span><span>'+(hit?'✦　命中':'·　未命中')+'</span></li>')
+  }
+  get('details').innerHTML = rows.join('') || '<li>本批沒有命中</li>'
+  get('details').scrollTop = 0
+}
+get('only').onchange = listResults
+
+function panel(batch) {
+  get('batch').hidden = !batch
+  get('past').hidden = batch
+  get('heading').textContent = batch?'千次施法結果':'最近施法紀錄'
+  get('back').textContent = fromHistory?'返回紀錄':'返回法陣'
+  if (!dialog.open) dialog.showModal()
+  dialog.scrollTop = 0
+}
+
+function showBatch(bits, archived) {
+  current = bits
+  fromHistory = archived
+  const hits = hitCount(bits)
+  get('hits').textContent = hits.toLocaleString()
+  get('rate').textContent = percent(bits)
+  get('stars').innerHTML = Array.from(bits,(v,i) => v==='1'
+    ? '<i class="lit" style="animation-delay:-'+(i%19)/10+'s"></i>' : '<i></i>').join('')
+  get('misses').textContent = '共 1,000 次 · 未命中 '+(1000-hits)+' 次'
+  get('only').checked = false
+  listResults()
+  panel(true)
+  get('details').scrollTop = 0
+}
+
+function showHistory() {
+  fromHistory = false
+  get('empty').hidden = recent.length > 0
+  get('records').replaceChildren()
+  recent.forEach((bits,i) => {
+    const li = document.createElement('li')
+    const row = document.createElement(bits.length===1?'div':'button')
+    row.className = 'record'
+    const title = document.createElement('span')
+    const value = document.createElement('span')
+    title.textContent = (i===0?'最新':String(i+1).padStart(2,'0'))+'　'+(bits.length===1?'單次':'千次')
+    if (bits.length===1) {
+      value.textContent = bits==='1'?'✦　命中':'未命中'
+      if (bits==='1') li.className = 'hit'
+    } else {
+      value.textContent = hitCount(bits)+' 次命中 · '+percent(bits)+'　›'
+      row.onclick = () => showBatch(bits,true)
+    }
+    row.append(title,value)
+    li.append(row)
+    get('records').append(li)
+  })
+  panel(false)
+}
+historyButton.onclick = showHistory
+get('back').onclick = () => fromHistory ? showHistory() : dialog.close()
+get('close').onclick = () => dialog.close()
+dialog.onclose = () => { if (count===1000) ready() }
+
+cast.onclick = () => {
+  if (cast.disabled || dialog.open) return
+  const bits = roll(count)
+  const delay = matchMedia('(prefers-reduced-motion: reduce)').matches ? 120 : 1350
+  const lock = disabled => {
+    for (const control of [cast,historyButton,...modes]) control.disabled = disabled
+  }
+  lock(true)
+  label('施法中',count===1?'CASTING':'× 1,000','casting')
+  ritual.charge(delay)
+  chime([220,330,440,554,660,880])
+  setTimeout(() => {
+    recent = [bits,...recent].slice(0,10)
+    save(key,JSON.stringify(recent))
+    const hit = bits.includes('1')
+    ritual.reveal(hit)
+    chime(hit?[523,659,784,1046,1318]:[293,220])
+    lock(false)
+    cast.focus({preventScroll:true})
+    if (bits.length===1) {
+      const title = hit?'命中':'未命中'
+      label(title,'再施法',hit?'win':'lose')
+      cast.setAttribute('aria-label',title+'，再施法一次')
+      get('live').textContent = title
+    } else {
+      ready()
+      showBatch(bits,false)
+      get('live').textContent = '命中 '+hitCount(bits)+' 次，實際命中率 '+percent(bits)
+    }
+  },delay)
+}
+
+</script>
+</body>
+</html>
