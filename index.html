@@ -23,7 +23,7 @@
 * {box-sizing: border-box}
 body {
   margin: 0;
-  background: #070517 url("assets/void.png") center/cover fixed no-repeat;
+  background: #070517;
   color: var(--paper);
   font-family: var(--serif);
   user-select: none;
@@ -81,7 +81,7 @@ h1 {
   background:
     radial-gradient(ellipse at 50% 116%, #fff9de 1%, #f6bdff 10%, #a34bff99 20%, transparent 45%),
     radial-gradient(closest-side, #1b0c39c4 28%, #4f169680 72%, #bc85ff75 93%, #ffe4be 99%, #8e56c9),
-    url("assets/void.png") 5% 51% / 260% auto;
+    #1a0a37;
   box-shadow: 0 0 6px 1px #f2e2ff, 0 0 24px 7px #8a40ff, 0 0 80px 14px #7925fa8f, inset 0 0 16px 3px #d19cff;
   text-shadow: 0 2px 6px #210332,0 0 14px #f9c78c8c;
   transition: filter .24s, transform .24s;
@@ -160,12 +160,6 @@ h2.ornament::before,h2.ornament::after {width:min(10vw,48px)}
 @keyframes twinkle {from{opacity:.65}to{opacity:1;filter:drop-shadow(0 0 5px #ffd05a) brightness(1.45)}}
 @media(max-width:700px) and (orientation:portrait) {
   :root {--size: min(97vw,54svh)}
-  body {background-image:none}
-  body::before {
-    content:""; position:fixed; left:50%; top:50%; width:100lvh; height:100vw;
-    transform:translate(-50%,-50%) rotate(-90deg);
-    background:linear-gradient(90deg,#08031e4f,#08031e11 40%,#08031e11 63%,#08031e99 84%,#08031e44),url("assets/void.png") center/cover;
-  }
   main {padding: max(60px,8svh) 0 5svh}
   .tools {top:10px; right:12px;gap:8px}
   .ornament {gap:.75em}
