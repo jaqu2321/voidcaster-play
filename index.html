@@ -46,8 +46,10 @@ main {
   gap: 0;
 }
 #success-backdrop {
-  position: absolute; inset: 15.5% 0 3%; margin-inline: auto;
-  width: min(100%,98svh,1020px); display: grid; place-items: center;
+  --background-center-offset: 100px;
+  position: absolute; width: 1000px; height: 820px;
+  translate: -50% calc(-50% + var(--background-center-offset));
+  display: grid; place-items: center;
   grid-template: minmax(0,1fr) / minmax(0,1fr); overflow: hidden; pointer-events: none;
   opacity: var(--background-opacity); isolation: isolate;
   mask-image: radial-gradient(ellipse closest-side,#000 75%,transparent 100%);
@@ -59,7 +61,8 @@ main {
 }
 #success-backdrop img.visible {opacity: 1}
 #success-backdrop .lunar-reliquary {
-  position: absolute; height: auto; max-height: none;
+  position: absolute; left: 50%; top: calc(50% - var(--background-center-offset));
+  width: 1040px; height: auto; max-height: none;
   /* Center of the eclipse rim in the source image. */
   translate: -50.18% -31.42%; transform-origin: 50.18% 31.42%;
 }
@@ -365,7 +368,6 @@ body:has(#settings[open]) .choices {width:min(112vw,520px,calc((100vw - var(--de
 @media(max-width:700px) and (orientation:portrait) {
   :root {--size: min(97vw,54svh)}
   main {padding: max(60px,8svh) 0 5svh}
-  #success-backdrop {inset-block: 23% 24%}
   .tools {top:10px; right:12px;gap:8px}
   .ornament {gap:.75em}
   .ornament::before,.ornament::after {width:3.8em}
@@ -3694,7 +3696,7 @@ const ritual = (() => {
 
 const successBackdrop = (() => {
   const backdrop = document.getElementById('success-backdrop')
-  const cast = document.getElementById('cast')
+  const field = backdrop.parentElement
   const successScenes = [
     'astral-caster','golden-astrolabe','phoenix-seal','orbital-atlas','ink-eclipse','lunar-reliquary',
     'ivory-star-compass','moon-over-spires','jade-lunar-veil','night-bloom-atlas','celestial-clockwork',
@@ -3706,19 +3708,14 @@ const successBackdrop = (() => {
   let successSceneRequest = 0
   let successFade
 
-  function alignLunarScene() {
-    const lunarScenes = backdrop.querySelectorAll('.lunar-reliquary')
-    if (!lunarScenes.length) return
-    const {left,top,width,height} = cast.getBoundingClientRect()
-    const bounds = backdrop.getBoundingClientRect()
-    for (const image of lunarScenes) {
-      image.style.left = (left+width/2-bounds.left)+'px'
-      image.style.top = (top+height/2-bounds.top)+'px'
-      // The shorter axis of the painted rim is 177 px in the 1120 px image.
-      image.style.width = (width*1.09*1120/177)+'px'
-    }
+  function positionBackdrop() {
+    const {x,y} = pointLayout.read().positions[0]
+    const {left,top} = field.getBoundingClientRect()
+    backdrop.style.left = (x-left)+'px'
+    backdrop.style.top = (y-top)+'px'
   }
-  pointLayout.onChange(alignLunarScene)
+  pointLayout.onChange(positionBackdrop)
+  positionBackdrop()
 
   function refresh() {
     const {scale,opacity} = gameSettings.current.successBackground
@@ -3795,7 +3792,6 @@ const successBackdrop = (() => {
     visibleSuccessArt = incoming
     if (incoming) {
       backdrop.append(incoming)
-      alignLunarScene()
       incoming.classList.add('visible')
     }
     crossfadeSuccessArt(previous,incoming)
