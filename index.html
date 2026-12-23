@@ -351,7 +351,8 @@ body:has(#settings[open]) .choices {width:min(112vw,520px,calc((100vw - var(--de
   .settings-grid input::-webkit-inner-spin-button {appearance:none}
 }
 #settings .timing-note {font:13px/1.6 system-ui;text-align:left;color:#ccbada;margin:12px 0 0}
-#settings .actions {margin-top:24px}
+#settings .actions {margin-top:24px;flex-wrap:wrap}
+#settings .actions #save-published-preset {flex-basis:100%}
 #settings .actions button {flex:1;min-height:44px;border:1px solid #c39f6b88;border-radius:24px;color:var(--gold)}
 #settings .actions button:disabled {opacity:.45;cursor:default}
 #preset-status {margin:6px 0 0;color:#ccbada;font:13px/1.4 system-ui}
@@ -532,6 +533,130 @@ body:has(#settings[open]) .choices {width:min(112vw,520px,calc((100vw - var(--de
     <button id="restart" hidden>重新開始</button>
     </div>
 <script>
+const publishedPreset = {
+  "settings": {
+    "baseRate": 20,
+    "resultSize": 100,
+    "resultTiming": {
+      "in": 0.5,
+      "hold": 0.2,
+      "out": 0.5
+    },
+    "successBackground": {
+      "scale": 100,
+      "opacity": 80,
+      "in": 0.5,
+      "out": 0.5
+    },
+    "points": [
+      {
+        "x": 0.5,
+        "y": 0.5,
+        "min": 100,
+        "max": 100,
+        "count": 4,
+        "delay": 0,
+        "halo": true
+      },
+      {
+        "x": 0.4162124913863309,
+        "y": 0.41901283417034446,
+        "min": 80,
+        "max": 500,
+        "count": 4,
+        "delay": 200,
+        "halo": false,
+        "fullHeight": true
+      },
+      {
+        "x": 0.551725866065276,
+        "y": 0.12844315933647846,
+        "min": 80,
+        "max": 500,
+        "count": 4,
+        "delay": 400,
+        "halo": false,
+        "fullHeight": true
+      },
+      {
+        "x": 0.40258096848963226,
+        "y": 0.7225688631867295,
+        "min": 80,
+        "max": 500,
+        "count": 4,
+        "delay": 200,
+        "halo": false,
+        "fullHeight": true
+      },
+      {
+        "x": 0.6046482490759882,
+        "y": 0.3378481205295998,
+        "min": 80,
+        "max": 500,
+        "count": 4,
+        "delay": 600,
+        "halo": false,
+        "fullHeight": true
+      },
+      {
+        "x": 0.5621499718098102,
+        "y": 0.6576370922741338,
+        "min": 80,
+        "max": 500,
+        "count": 4,
+        "delay": 400,
+        "halo": false,
+        "fullHeight": true
+      }
+    ],
+    "timings": {
+      "compass": {
+        "delay": 500,
+        "life": 1600,
+        "scale": 80
+      },
+      "outline": {
+        "delay": 400,
+        "life": 1900,
+        "scale": 80
+      },
+      "runes": {
+        "delay": 300,
+        "life": 2200,
+        "scale": 80
+      },
+      "lattice": {
+        "delay": 0,
+        "life": 2500,
+        "scale": 80
+      },
+      "halo": {
+        "delay": 200,
+        "life": 2000,
+        "scale": 80
+      }
+    },
+    "nova": {
+      "delay": 0.2,
+      "life": 2.5,
+      "count": 500,
+      "speed": 1
+    },
+    "flame": {
+      "scale": 40,
+      "turbulence": 300,
+      "noiseScale": 125,
+      "opacity": 80,
+      "additive": true,
+      "speed": 2,
+      "offset": 0.6,
+      "fade": 1.3
+    }
+  },
+  "baseCost": 10
+}
+
+;
 'use strict'
 
 const gameStorage = {
@@ -646,7 +771,10 @@ const gameSettings = (() => {
     nova:gameStorage.read('voidcaster.nova'),
     points:gameStorage.read('voidcaster.points')
   }
-  let current = normalize(local ? gameStorage.read(key) ?? legacy : {})
+  const hasLegacy = Object.entries(legacy).some(([field,value])=>field==='resultTiming'
+    ? Object.values(value).some(seconds=>seconds!==null) : value!==null)
+  const localSettings = local ? gameStorage.read(key) ?? (hasLegacy ? legacy : null) : null
+  let current = normalize(localSettings ?? publishedPreset.settings ?? {})
   let preset = gameStorage.read(presetKey)
   if (!preset || typeof preset!=='object' || Array.isArray(preset)) preset = null
 
@@ -721,7 +849,8 @@ const gameSettings = (() => {
 function createLedger(local) {
   const key = local?'voidcaster.session':'voidcaster.playSession'
   const maxPower = 6
-  const defaults = {balance:10000000,baseCost:1000,power:1}
+  const validBaseCost = value => Number.isSafeInteger(value) && value>=1 && value<=9999999
+  const defaults = {balance:10000000,baseCost:validBaseCost(publishedPreset.baseCost)?publishedPreset.baseCost:1000,power:1}
   const saved = gameStorage.read(key)
   const legacy = gameStorage.read(local?'voidcaster.mana':'voidcaster.playMana')
   const records = saved?.recent ?? gameStorage.read('voidcaster.recent')
@@ -729,7 +858,7 @@ function createLedger(local) {
   function normalizeMana(candidate) {
     let {balance,baseCost,power} = candidate ?? {}
     if (!Number.isSafeInteger(balance) || balance<0) balance = defaults.balance
-    if (!Number.isSafeInteger(baseCost) || baseCost<1 || baseCost>9999999) baseCost = defaults.baseCost
+    if (!local || !validBaseCost(baseCost)) baseCost = defaults.baseCost
     if (!Number.isSafeInteger(power) || power<1) power = defaults.power
     return Object.freeze({balance,baseCost,power:Math.min(power,maxPower)})
   }
