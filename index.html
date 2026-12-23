@@ -86,12 +86,14 @@ h1 {
 }
 .ornament::after {transform: scaleX(-1)}
 .tools {display: flex; gap: 12px; position: absolute; z-index: 3; right: max(18px,3vw); top: max(18px,3svh)}
-.tools button,#close {
+.tools button,#close,#effects-mode {
   display: grid; place-items: center; width: 44px; height: 44px;
   color: #ecd5aa; background: #0e0b21a8; border: 1px solid #dcbf8069; border-radius: 50%;
 }
+#effects-mode {display:block;width:auto;padding-inline:10px;border-radius:24px;font:13px system-ui;cursor:pointer}
+#effects-mode:disabled {opacity:.65;cursor:wait}
 .tools svg,#close svg {width: 22px; height: 22px; stroke: currentColor; stroke-width: 1.5; fill: none; stroke-linecap: round; stroke-linejoin: round}
-.tools button:hover,#close:hover,#back:hover,#speed:hover {color: #fff4c6; background-color: #382650; border-color: var(--gold)}
+.tools button:hover,#effects-mode:enabled:hover,#close:hover,#back:hover,#speed:hover {color: #fff4c6; background-color: #382650; border-color: var(--gold)}
 #sound[aria-pressed=true] .mute,#sound[aria-pressed=false] .wave {display: none}
 #stage {
   --orb-width:36%; --orb-scale:.8;
@@ -460,6 +462,11 @@ body:has(#settings[open]) .choices {width:min(112vw,520px,calc((100vw - var(--de
     <button id="sound" aria-label="音效" title="音效" aria-pressed="true">
       <svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="wave" d="M15.5 8a6 6 0 0 1 0 8m2.9-11a10 10 0 0 1 0 14"/><path class="mute" d="M16 10l5 5m-5 0 5-5"/></svg>
     </button>
+    <select id="effects-mode" aria-label="特效模式" title="自動優先使用 WebGL。相容使用 Canvas 2D。精簡省略火焰、NOVA 和法陣粒子。">
+      <option value="auto">特效・自動</option>
+      <option value="compatible">特效・相容</option>
+      <option value="lite">特效・精簡</option>
+    </select>
   </div>
   <main>
     <div id="success-backdrop" aria-hidden="true"></div>
@@ -671,6 +678,23 @@ const gameStorage = {
     } catch { return false }
   }
 }
+
+const effectPreferences = (() => {
+  const key = 'voidcaster.effectsMode'
+  const modes = ['auto','compatible','lite']
+  const saved = gameStorage.read(key)
+  let mode = modes.includes(saved) ? saved : 'auto'
+  return {
+    get mode() { return mode },
+    get useWebGL() { return mode!=='compatible' },
+    get lite() { return mode==='lite' },
+    set(next) {
+      if (!modes.includes(next)) return
+      mode = next
+      gameStorage.write(key,mode)
+    }
+  }
+})()
 
 const gameSettings = (() => {
   const key = 'voidcaster.settings'
@@ -2630,7 +2654,7 @@ const novaEffect = (() => {
     const duration = Math.round(life*1000)
     if (!duration) return null
     const start = castStart+Math.round(delay*1000)
-    const particles = Array.from({length:count},(_,i)=>{
+    const particles = Array.from({length:effectPreferences.lite?0:count},(_,i)=>{
       const angle = (Math.random()-.5)*(i%4<2?1.1:2.6)
       const reach = (.42+Math.random()*.8)*speed
       return {
@@ -2717,8 +2741,8 @@ const novaEffect = (() => {
   return {
     prepare,
     draw(space,nova,progress,view) {
-      if (shader===undefined) shader=createNovaShader(canvas)
-      if (shader?.(nova,progress,view)) {
+      if (effectPreferences.useWebGL && shader===undefined) shader=createNovaShader(canvas)
+      if (effectPreferences.useWebGL && shader?.(nova,progress,view)) {
         if (canvas.hidden) canvas.hidden=false
         return
       }
@@ -2934,18 +2958,20 @@ const orbFlame = (() => {
   const noise = Float32Array.from({length:noiseSize**2},()=>Math.random()*2-1)
   const embers = Array.from({length:17},(_,i)=>({offset:i/17,side:Math.random()*2-1,size:.6+Math.random()*1.3}))
   const shaderCanvas = fallback.cloneNode()
-  let shader = createOrbFlameShader(shaderCanvas,noise,radius)
-  if (shader) {
-    canvas=shaderCanvas
-    fallback.replaceWith(canvas)
-    canvas.addEventListener('webglcontextlost',()=>{
-      fallback.style.cssText=canvas.style.cssText
-      canvas.replaceWith(fallback)
-      canvas=fallback
-      shader=null
-      refresh()
-    },{once:true})
+  let shader
+  function showCanvas(next) {
+    if (next===canvas) return
+    next.style.cssText=canvas.style.cssText
+    canvas.replaceWith(next)
+    canvas=next
   }
+  shaderCanvas.addEventListener('webglcontextlost',()=>{
+    shader=null
+    if (canvas===shaderCanvas) {
+      showCanvas(fallback)
+      refresh()
+    }
+  },{once:true})
   let samples = []
   let sampleScale = -1
   let auraColor = ''
@@ -3039,9 +3065,10 @@ const orbFlame = (() => {
     previousAge=age
     const end=Math.max(0,revealAge+offset*1000)
     const fadeTime=Math.min(end,(fade ?? resultTiming.out)*1000)
-    if (scale===0 || age>=end) {
-      canvas.style.opacity='0'
-      if (finishFade) {
+    const finished=scale===0 || age>=end
+    if (finished || effectPreferences.lite) {
+      if (canvas.style.opacity!=='0') canvas.style.opacity='0'
+      if (finished && finishFade) {
         finishFade()
         finishFade=null
       }
@@ -3069,7 +3096,7 @@ const orbFlame = (() => {
       hook:hook+sample(index*10+26,phase*1.8)*.23*rimVariation
     }))
     const particles=emberPositions(stretch,rimVariation)
-    if (shader) {
+    if (canvas===shaderCanvas && shader) {
       shader({stretch,phase,frequency,strength,body,hot,tips,embers:particles})
       return
     }
@@ -3125,6 +3152,10 @@ const orbFlame = (() => {
   return {
     get active() { return isActive() },
     ignite(duration) {
+      if (effectPreferences.useWebGL && !effectPreferences.lite && shader===undefined) {
+        shader=createOrbFlameShader(shaderCanvas,noise,radius)
+      }
+      showCanvas(effectPreferences.useWebGL && !effectPreferences.lite && shader ? shaderCanvas : fallback)
       phase=Math.random()*8
       previousAge=0
       revealAge=duration
@@ -3372,7 +3403,8 @@ function createCircleRenderer(readFrame) {
     frame=null
     const {elapsed,progress,active,visible,nova,novaAge,win,spellColor,speed}=readFrame(now)
     const flameActive=orbFlame.active
-    const animating=active || novaAge<1 || flameActive
+    const showNova=!effectPreferences.lite && novaAge<1
+    const animating=active || showNova || flameActive
     if (animating) scheduleDraw()
     if(now-previous<30 && frame!==null) return
     const dt=Math.min(64,now-previous)
@@ -3381,8 +3413,8 @@ function createCircleRenderer(readFrame) {
     const energy=reduce.matches?0:Math.sin(progress*Math.PI)
     if (flameActive) orbFlame.draw(elapsed)
     const sides=visible.some(seal=>seal.point!==0)
-    const gpuSides=sides && sideGpu?.available()
-    const novaActive=novaAge>=0 && novaAge<1
+    const gpuSides=sides && effectPreferences.useWebGL && sideGpu?.available()
+    const novaActive=showNova && novaAge>=0
     const overlay=novaActive || (sides && !gpuSides)
     if (skyOverlay || overlay || now-skyDrawn>=83) {
       drawSky(t)
@@ -3416,7 +3448,7 @@ function createCircleRenderer(readFrame) {
     }
     for (const seal of visible) {
       if (seal.point===0) {
-        if (centerGpu?.available()) {
+        if (effectPreferences.useWebGL && centerGpu?.available()) {
           const logical=centerExtent*2
           const pixels=Math.max(1,Math.min(1400,Math.ceil(layout.bounds.width*centerZoom*seal.scale*ratio)))
           centerGpu.begin(logical,logical,pixels,pixels)
@@ -3478,7 +3510,7 @@ function createCircleRenderer(readFrame) {
       ctx.drawImage(image,-350,-350,700,700)
       ctx.restore()
     }
-    if (!intensity) return
+    if (!intensity || effectPreferences.lite) return
     if (!gpu) ctx.globalCompositeOperation='lighter'
     const spark=(dx,dy,size,opacity) => {
       if (gpu) {
@@ -3533,8 +3565,10 @@ function createCircleRenderer(readFrame) {
   }
 
   function prepareCast(centerSeal,hasSides) {
-    if (centerSeal?.layers.length && centerGpu===undefined) centerGpu=createSealRenderer(centerGpuCanvas)
-    if (hasSides && sideGpu===undefined) sideGpu=createSealRenderer(sideGpuCanvas)
+    if (effectPreferences.useWebGL) {
+      if (centerSeal?.layers.length && centerGpu===undefined) centerGpu=createSealRenderer(centerGpuCanvas)
+      if (hasSides && sideGpu===undefined) sideGpu=createSealRenderer(sideGpuCanvas)
+    }
     centerGpu?.newCast()
     sideGpu?.newCast()
     centerCanvas.classList.remove('active')
@@ -3793,9 +3827,10 @@ const cast = get('cast')
 const autoButton = get('auto-cast')
 const historyButton = get('history')
 const sound = get('sound')
+const effectsMode = get('effects-mode')
 const speedButton = get('speed')
 const modes = document.querySelectorAll('[data-count]')
-const castControls = document.querySelectorAll('#cast, #history, #restart, #power button, #mana-balance, #base-cost, [data-count]')
+const castControls = document.querySelectorAll('#cast, #history, #restart, #effects-mode, #power button, #mana-balance, #base-cost, [data-count]')
 const dialog = document.querySelector('dialog')
 const ledger = createLedger(!!get('debug'))
 let count = 1
@@ -3803,6 +3838,9 @@ let autoCasting = false
 let current
 let audio
 let fromHistory = false
+
+effectsMode.value = effectPreferences.mode
+effectsMode.onchange = () => effectPreferences.set(effectsMode.value)
 
 try {
   if (localStorage.getItem('voidcaster.mute') === 'yes') sound.setAttribute('aria-pressed', 'false')
