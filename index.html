@@ -29,7 +29,8 @@ body {
   user-select: none;
 }
 .defs, .sr {position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)}
-#sky {position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none}
+#sky,#seal-sides,#nova-effects {position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none}
+#nova-effects {mix-blend-mode:plus-lighter}
 button {font: inherit; background: none; border: 0; color: inherit; padding: 0; touch-action: manipulation; cursor: pointer; -webkit-tap-highlight-color: transparent}
 button:focus-visible, .list:focus-visible {outline: 2px solid white; outline-offset: 4px}
 button:disabled {cursor: wait}
@@ -44,7 +45,26 @@ main {
   padding: 3svh 0 4svh;
   gap: 0;
 }
+#success-backdrop {
+  position: absolute; inset: 15.5% 0 3%; margin-inline: auto;
+  width: min(100%,98svh,1020px); display: grid; place-items: center;
+  grid-template: minmax(0,1fr) / minmax(0,1fr); overflow: hidden; pointer-events: none;
+  opacity: var(--background-opacity); isolation: isolate;
+  mask-image: radial-gradient(ellipse closest-side,#000 75%,transparent 100%);
+}
+#success-backdrop img {
+  grid-area: 1 / 1; width: 100%; max-height: 100%; object-fit: contain;
+  scale: var(--background-scale); opacity: 0; mix-blend-mode: plus-lighter;
+  mask-image: radial-gradient(ellipse closest-side,#000 44%,#000e 61%,transparent 100%);
+}
+#success-backdrop img.visible {opacity: 1}
+#success-backdrop .lunar-reliquary {
+  position: absolute; height: auto; max-height: none;
+  /* Center of the eclipse rim in the source image. */
+  translate: -50.18% -31.42%; transform-origin: 50.18% 31.42%;
+}
 header, footer {position: relative; text-align: center; z-index: 1}
+footer {transform: scale(.8)}
 h1 {
   margin: 0;
   font-weight: 500;
@@ -57,7 +77,7 @@ h1 {
   color: transparent;
   filter: drop-shadow(0 0 14px #f6b46738);
 }
-.ornament, .odds {display: flex; align-items: center; justify-content: center; gap: 1.2em}
+.ornament {display: flex; align-items: center; justify-content: center; gap: 1.2em}
 .ornament {font-size: clamp(13px,1.8svh,19px); color: var(--gold); letter-spacing: .5em; margin-top: .2em; padding-left: .5em}
 .ornament::before,.ornament::after {
   content: ""; width: 5.4em; height: 9px;
@@ -71,20 +91,42 @@ h1 {
   color: #ecd5aa; background: #0e0b21a8; border: 1px solid #dcbf8069; border-radius: 50%;
 }
 .tools svg,#close svg {width: 22px; height: 22px; stroke: currentColor; stroke-width: 1.5; fill: none; stroke-linecap: round; stroke-linejoin: round}
-.tools button:hover,#close:hover,#back:hover {color: #fff4c6; background-color: #382650; border-color: var(--gold)}
+.tools button:hover,#close:hover,#back:hover,#speed:hover {color: #fff4c6; background-color: #382650; border-color: var(--gold)}
 #sound[aria-pressed=true] .mute,#sound[aria-pressed=false] .wave {display: none}
-#stage {width: var(--size); height: var(--size); position: relative; display: grid; place-items: center}
-#seal {width: 100%; height: 100%; position: absolute; pointer-events: none}
+#stage {
+  --orb-width:36%; --orb-scale:.8;
+  width: var(--size); height: var(--size); position: relative; display: grid; place-items: center;
+  margin-block:calc(var(--size)*-.07);
+  transform: scale(.8);
+}
+#seal,#seal-gpu {
+  width:100%;height:100%;position:absolute;pointer-events:none;opacity:0;
+}
+#seal.active,#seal-gpu:not([hidden]) {opacity:1}
+#speed {
+  margin:clamp(10px,1.6svh,16px) auto 0;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: 96px; height: 55px; border: 1px solid #dcbf8099; border-radius: 32px;
+  color: var(--gold); background: #150e2cdd; font: 600 21px Cinzel,serif;
+}
+#speed svg {width: 24px; height: 24px; fill: currentColor}
+#speed:active {transform: scale(.95)}
+@media(max-width:480px), (max-height:600px) {
+  #speed {width:84px;height:46px;gap:5px}
+}
 #cast {
-  position: absolute; width: 40%; aspect-ratio: 1; border-radius: 50%;
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  position: absolute; width: var(--orb-width); aspect-ratio: 1; border-radius: 50%;
+  scale: var(--orb-scale);
+  --orb-idle-color:#8a40ff;
+  --cast-title-y:57%;
+  --cast-title-size:calc(var(--size)*.064);
+  --result-fade-start:calc(var(--result-in) + var(--result-hold));
   background:
     radial-gradient(ellipse at 50% 116%, #fff9de 1%, #f6bdff 10%, #a34bff99 20%, transparent 45%),
     radial-gradient(closest-side, #1b0c39c4 28%, #4f169680 72%, #bc85ff75 93%, #ffe4be 99%, #8e56c9),
     #1a0a37;
-  box-shadow: 0 0 6px 1px #f2e2ff, 0 0 24px 7px #8a40ff, 0 0 80px 14px #7925fa8f, inset 0 0 16px 3px #d19cff;
+  box-shadow: 0 0 6px 1px #f2e2ff, 0 0 24px 7px var(--orb-idle-color), 0 0 80px 14px #7925fa8f, inset 0 0 16px 3px #d19cff;
   text-shadow: 0 2px 6px #210332,0 0 14px #f9c78c8c;
-  transition: filter .24s, transform .24s;
 }
 #cast::before {
   content:""; position: absolute; inset: 3%; border-radius: 50%; pointer-events: none;
@@ -96,27 +138,89 @@ h1 {
   background: conic-gradient(from 30deg,#98613b,#ffe9ab,#b2753e,#fff8c7,#9b6532,#fcce8d,#98613b);
   mask: radial-gradient(closest-side, transparent 96%,black 97%);
 }
+#orb-flame {
+  position:absolute;left:50%;top:50%;width:calc(var(--orb-width)*var(--orb-scale)*3.04);height:auto;translate:-50% -80%;
+  pointer-events:none;opacity:0;filter:drop-shadow(0 0 1.6px var(--flame-color));
+}
+#orb-flame.additive {mix-blend-mode:plus-lighter}
 @media (hover:hover) {
-  #cast:enabled:hover {filter: brightness(1.22); transform: scale(1.04)}
+  #cast:enabled:not(.casting,.win,.lose):hover::before,
+  #cast:enabled:not(.casting,.win,.lose):hover::after {filter:brightness(1.22)}
   .choices button:enabled:hover {color: #fff6d8; background-color: #51366980}
 }
-#cast:active {transform: scale(.97)}
-#cast .sigil {width: 35%; margin-top: -7%; color: #fff2c3; filter: drop-shadow(0 0 7px #ffcf86)}
-#answer {font-size: calc(var(--size)*.064); font-weight: 600; letter-spacing: .16em; padding-left: .16em; line-height: 1.4}
-#action {font-family: Cinzel,serif; font-size: max(10px,calc(var(--size)*.023)); font-weight: 600; letter-spacing: .28em; padding-left: .28em; margin-top: .28em}
-#cast.casting {animation: charge 1.35s ease-in both}
-#cast.win {box-shadow: 0 0 35px #ffd16e,0 0 100px #f68934,inset 0 0 30px 8px #ffb638; background: radial-gradient(#9a4606,#863819 50%,#ffcc71 97%,#fff)}
-#cast.lose {filter: saturate(.42)}
-#cast.lose:hover {filter: saturate(.72) brightness(1.14)}
-#cast.win,#cast.lose {animation: reveal .48s ease-out}
-@keyframes charge {0%{transform: scale(.94)}70%{transform: scale(.98);filter:brightness(1.4)}100%{transform: scale(.81);filter:brightness(2.6)}}
-@keyframes reveal {from{transform: scale(.78);filter:brightness(2.4)}}
-.odds {font-size: clamp(15px,2svh,20px); letter-spacing: .18em; gap: 12px; color: #e9dcc9; margin: 0 0 1.9svh}
-.odds b {font-size: 1.55em; font-weight: 500; line-height: 1.2; color: var(--gold); letter-spacing: .03em}
-.odds b span {font-size:.7em}
-.odds::before,.odds::after {content:"✦"; color: var(--gold); font-size: .7em; margin: 0 4px}
+#cast .sigil {
+  position:absolute;top:12%;left:50%;translate:-50% 0;width:35%;pointer-events:none;
+  color:#fff2c3;filter:drop-shadow(0 0 7px #ffcf86);
+}
+#cast :is(#answer,#action) {position:absolute;left:50%;white-space:nowrap;pointer-events:none}
+#answer {
+  top:var(--cast-title-y);translate:-50% -50%;
+  font-size:var(--cast-title-size);font-weight:600;letter-spacing:.16em;padding-left:.16em;line-height:1.15;
+}
+#action {
+  top:calc(var(--cast-title-y) + var(--cast-title-size)*.575 + 6px);
+  translate:-50% 0;
+  font-family:Cinzel,serif;font-size:max(12.5px,calc(var(--size)*.023));font-weight:600;
+  letter-spacing:.28em;padding-left:.28em;
+}
+#action:empty {display:none}
+#cast.win #action {letter-spacing:.06em;padding-left:.06em}
+#cast .aura {
+  position:absolute;inset:0;border-radius:inherit;z-index:-1;opacity:0;
+  color:var(--orb-idle-color);
+  background:
+    radial-gradient(ellipse at 50% 116%, #fff9de 6%, currentColor 17%, transparent 42%),
+    radial-gradient(closest-side, #100c26 25%, #100c26ad 68%, transparent 96%, #ffe4be 99%),
+    currentColor;
+  box-shadow: 0 0 6px 1px #fffae7, 0 0 24px 7px currentColor, inset 0 0 16px 3px #fff3e2bf;
+}
+#cast.casting .aura {color:var(--spell-color);opacity:1;animation:charge var(--charge) ease-in both}
+#cast.win {--result-color:#ffb12b}
+#cast.lose {--result-color:#8692a9}
+#cast:is(.win,.lose) {
+  --cast-title-size:calc(var(--size)*.084);
+  --result-duration:calc(var(--result-fade-start) + var(--result-out));
+  --result-subtitle-delay:calc(var(--result-in)*.28);
+  --result-subtitle-in:calc(var(--result-in) - var(--result-subtitle-delay));
+}
+#cast:is(.win,.lose) .aura {animation:result-glow var(--result-duration) ease-in-out}
+#cast:is(.win,.lose) #answer {
+  letter-spacing:.1em;padding-left:.1em;
+  animation:result-fade-in var(--result-in) ease-out backwards,result-fade-out var(--result-out) ease-in var(--result-fade-start) forwards;
+}
+#cast.single-result {
+  overflow:visible;
+  --cast-title-size:min(calc(var(--size)*.084*var(--result-size,1)),40vw,28svh);
+}
+#cast.single-result #answer {
+  text-shadow:0 2px 6px #120b22,0 0 16px #140a29;
+}
+#cast:is(.win,.lose) #action {
+  animation:result-fade-in var(--result-subtitle-in) ease-out var(--result-subtitle-delay) backwards,
+    result-fade-out var(--result-out) ease-in var(--result-fade-start) forwards;
+}
+@keyframes charge {from{filter:brightness(1)}to{filter:brightness(1.2)}}
+@keyframes result-glow {
+  0% {opacity:1;color:var(--spell-color)}
+  24%,52% {opacity:1;color:var(--result-color)}
+  100% {opacity:0;color:var(--result-color)}
+}
+@keyframes result-fade-in {from{opacity:0}to{opacity:1}}
+@keyframes result-fade-out {from{opacity:1}to{opacity:0}}
+#mana-info {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto;align-items:center;
+  width:min(116vw,550px);margin-bottom:1.9svh;
+  color:#e9dcc9;font:16px/1.25 system-ui;font-variant-numeric:tabular-nums;
+}
+#mana-info > span {display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 8px;padding:0 8px}
+#mana-info > span b {font-size:21px;font-weight:500;overflow-wrap:anywhere;max-width:100%}
+#mana {color:#96eaff;text-shadow:0 0 12px #5ccaff73}
+#cost-line {border-left:1px solid #dcbf8069}
+#cost {color:var(--gold)}
+#cost-line.short,#cost-line.short b {color:#ff938f}
 .choices {
-  display:flex; width:min(84vw,420px); height:clamp(48px,6.7svh,62px);
+  margin-inline:auto;
+  display:flex; width:min(112vw,520px); height:clamp(48px,6.7svh,62px);
   border: 1px solid #96805d; padding: 4px; background:#0f091ed9;
   border-radius: 40px; box-shadow: 0 4px 18px #060312, inset 0 0 16px #6f44ae33;
 }
@@ -125,7 +229,12 @@ h1 {
   letter-spacing:.1em; color:#d7c8e8; font-size:clamp(15px,2svh,19px); border-radius:40px;
 }
 .choices button[aria-pressed=true] {color:#fff0c0; background:linear-gradient(#664578b0,#392053a8); box-shadow: inset 0 0 0 1px #f7da97,inset 0 0 18px #d7ae643d,0 0 14px #ebbb5730}
+#auto-cast:disabled {opacity:.5}
 .choices svg {height:1.4em;width:1.4em}
+@media(pointer:coarse) {
+  .choices button {position:relative}
+  .choices button::after {content:"";position:absolute;inset:-9px 0}
+}
 dialog {
   color:var(--paper); background:linear-gradient(150deg,#211536f5,#0c081cf7 64%,#1a0f2bef);
   width:min(92vw,540px); max-height:92svh; border:1px solid #ccac77;
@@ -156,27 +265,178 @@ h2.ornament::before,h2.ornament::after {width:min(10vw,48px)}
 .list button:hover {background:#593a6d66}
 .list .hit {background:linear-gradient(95deg,#ae70312b,#46304525);color:#ffe0a0;text-shadow:0 0 8px #fb0a}
 #back {border:1px solid #c39f6b;border-radius:32px;min-height:44px;padding:8px 34px;margin-top:20px;color:var(--gold);letter-spacing:.12em}
+#batch-mana {margin-top:10px;color:#96eaff;font:14px system-ui}
+#mana-bar {
+  position:fixed;z-index:3;right:max(18px,3vw);bottom:max(18px,3svh,env(safe-area-inset-bottom));
+  display:flex;align-items:center;gap:12px;
+}
+body:has(#cost-line.short) #cast:disabled {cursor:not-allowed;filter:saturate(.35)}
+#power,#debug,#restart {
+  height:44px;border:1px solid #dcbf8069;border-radius:24px;
+  color:var(--gold);background:#0e0b21a8;letter-spacing:.12em;font-size:14px;
+}
+#debug,#restart {padding:0 18px;white-space:nowrap}
+#power {display:flex;align-items:center;height:38px;font-size:13px;letter-spacing:0;overflow:hidden}
+#power span {min-width:58px;text-align:center}
+#power b {font:600 14px system-ui}
+#power button {width:34px;height:100%;font:18px system-ui}
+#power button:focus-visible {outline-offset:-4px}
+#power button:enabled:hover {background:#382650}
+#power button:disabled {opacity:.35;cursor:default}
+body:has(#settings[open]) {--debug-width:clamp(270px,37vw,420px)}
+body:has(#settings[open]) main {
+  width:calc(100% - var(--debug-width) - 24px);
+  --size:min(calc((100vw - var(--debug-width) - 24px)*.9),65svh,760px);
+}
+body:has(#settings[open]) #mana-info {width:min(116vw,550px,calc((100vw - var(--debug-width))*1.06))}
+body:has(#settings[open]) .choices {width:min(112vw,520px,calc((100vw - var(--debug-width))*1.06))}
+#settings {
+  position:fixed;inset:auto max(10px,2vw) max(62px,calc(52px + 3svh)) auto;z-index:4;
+  margin:0;width:var(--debug-width);max-height:calc(100svh - max(122px,calc(100px + 3svh)));
+  padding-inline:clamp(12px,2vw,24px);overflow:auto;
+}
+#cancel {position:absolute;top:6px;right:6px;width:44px;height:44px;font:24px system-ui;color:var(--gold)}
+#settings .field,#settings .actions,#settings .limits {display:flex;align-items:center;justify-content:space-between;gap:10px}
+#settings .field {font:16px system-ui}
+#probability,#result-size {margin-left:auto;width:105px}
+#settings-tabs {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-bottom:18px}
+#settings-tabs button {
+  min-height:42px;border:1px solid transparent;border-radius:24px;
+  color:#ccbada;font:14px system-ui;
+}
+#settings-tabs button[aria-selected=true] {background:#382650;border-color:#dcbf8069;color:var(--gold)}
+#settings-tabs button:hover {background:#382650}
+#settings input[type=number] {
+  text-align:center;padding:9px 4px;border-radius:8px;
+  color:var(--paper);border:1px solid #c39f6b88;background:#0c081c;font:18px system-ui;
+}
+#slider {display:block;width:100%;height:32px;margin:14px 0 0;accent-color:var(--gold);cursor:pointer}
+#settings .limits {color:#ccbada;font-size:13px}
+.settings-grid {
+  display:grid;grid-template-columns:54px repeat(3,minmax(0,1fr));align-items:center;gap:9px;
+  margin-top:16px;border-top:1px solid #c39f6b55;padding-top:16px;
+  font:15px system-ui;color:var(--paper);
+}
+#mana-settings,#background-settings {grid-template-columns:repeat(2,minmax(0,1fr))}
+#background-heading,#preview-background {grid-column:1/-1}
+#background-heading {color:var(--gold)}
+#preview-background {min-height:38px;border:1px solid #c39f6b88;border-radius:24px;color:var(--gold)}
+#preview-background:hover {background:#382650}
+#result-timings,#flame-settings {grid-template-columns:repeat(3,minmax(0,1fr))}
+#nova {grid-template-columns:repeat(4,minmax(0,1fr))}
+#nova span {grid-column:1/-1;color:var(--gold)}
+#timings span:nth-child(-n+4),.settings-grid label {font-size:13px;color:#ccbada}
+.settings-grid span:nth-child(4n+1) {text-align:left}
+.settings-grid input {width:100%;min-width:0}
+#point-settings {grid-template-columns:48px repeat(2,minmax(0,1fr)) 30px minmax(0,1.2fr) 28px;column-gap:5px}
+#point-settings span {font-size:13px;text-align:center}
+#point-settings span:nth-child(6n+1) {text-align:left}
+#settings #point-settings input[type=number] {font-size:14px;padding-inline:1px;appearance:textfield}
+#point-settings input::-webkit-inner-spin-button {appearance:none}
+#flame-opacity,#flame-settings label[for=flame-opacity] {grid-column:span 2}
+#point-settings input[type=checkbox],#flame-additive {width:22px;height:22px;margin:0;justify-self:center;accent-color:var(--gold);cursor:pointer}
+#point-settings button {min-height:32px;border:1px solid #c39f6b88;border-radius:8px;color:var(--gold)}
+#point-settings button[aria-pressed=true] {background:#533868}
+#point-picker {position:fixed;z-index:3;pointer-events:none}
+#point-picker.picking {pointer-events:auto;cursor:crosshair;outline:1px dashed #f5d69899;border-radius:12px}
+#point-picker span {
+  position:absolute;translate:-50% -50%;width:25px;height:25px;display:grid;place-items:center;
+  border:1px solid #ecce90;border-radius:50%;background:#1c1535;color:#fff0c0;
+  font:600 12px system-ui;pointer-events:none;
+}
+#point-picker span.selected {background:#f5d698;color:#211536}
+@media(max-width:420px) {
+  .settings-grid {column-gap:5px}
+  #settings .settings-grid input[type=number] {font-size:16px;padding-inline:1px;appearance:textfield}
+  .settings-grid input::-webkit-inner-spin-button {appearance:none}
+}
+#settings .timing-note {font:13px/1.6 system-ui;text-align:left;color:#ccbada;margin:12px 0 0}
+#settings .actions {margin-top:24px}
+#settings .actions button {flex:1;min-height:44px;border:1px solid #c39f6b88;border-radius:24px;color:var(--gold)}
+#settings .actions button:disabled {opacity:.45;cursor:default}
+#preset-status {margin:6px 0 0;color:#ccbada;font:13px/1.4 system-ui}
+#preset-status:empty {margin:0}
+#debug:enabled:hover,#settings .actions button:enabled:hover {background:#382650;border-color:var(--gold)}
 @keyframes appear {from{opacity:0;transform:translateY(12px)}}
 @keyframes twinkle {from{opacity:.65}to{opacity:1;filter:drop-shadow(0 0 5px #ffd05a) brightness(1.45)}}
 @media(max-width:700px) and (orientation:portrait) {
   :root {--size: min(97vw,54svh)}
   main {padding: max(60px,8svh) 0 5svh}
+  #success-backdrop {inset-block: 23% 24%}
   .tools {top:10px; right:12px;gap:8px}
   .ornament {gap:.75em}
   .ornament::before,.ornament::after {width:3.8em}
 }
+@media(max-width:1400px) {
+  main {padding-bottom:max(1svh,env(safe-area-inset-bottom))}
+  #mana-bar {right:12px;bottom:calc(8px + env(safe-area-inset-bottom));gap:8px}
+  #debug,#restart {padding:0 12px}
+}
+@media(max-width:500px) {
+  #mana-info {font-size:15px;margin-bottom:10px}
+  #mana-info > span {flex-direction:column;gap:2px;padding:0 5px}
+  #mana-info > span b {font-size:clamp(16px,5vw,20px)}
+  #power button {width:30px}
+  #power span {min-width:52px;font-size:12px}
+}
+@media(max-width:480px) {
+  #mana-bar {right:10px;gap:6px}
+  #debug,#restart {font-size:12px;padding:0 10px}
+}
+@media(max-width:480px) and (max-height:640px) {
+  :root {--size:min(94vw,45svh)}
+}
+@media(max-height:800px) {
+  #settings {padding-block:14px}
+  #settingsTitle {margin-bottom:10px}
+  #slider {margin-top:4px}
+  .settings-grid {margin-top:8px;padding-top:8px;row-gap:6px}
+  #settings input[type=number] {padding-block:6px}
+  #settings .timing-note,#settings .actions {margin-top:8px}
+}
+@media(max-height:610px) {
+  #settings {padding-block:10px}
+  #settings .timing-note {line-height:1.3;margin-top:5px}
+  .settings-grid {row-gap:4px;padding-top:5px}
+  #settings .limits {display:none}
+}
+@media(max-width:740px) and (orientation:portrait) {
+  body:has(#settings[open]) main {
+    width:100%;min-height:55svh;padding:42px 0 0;
+    --size:min(68vw,29svh);
+  }
+  body:has(#settings[open]) header .ornament {display:none}
+  body:has(#settings[open]) h1 {font-size:min(8vw,4svh)}
+  body:has(#settings[open]) #mana-info {width:min(116vw,550px);margin-bottom:4px}
+  body:has(#settings[open]) .choices {width:min(112vw,520px)}
+  body:has(#settings[open]) #speed {margin-top:4px}
+  #settings {
+    inset:auto 8px max(8px,env(safe-area-inset-bottom));width:auto;max-width:none;
+    max-height:44svh;min-height:0;padding:12px 16px;
+  }
+  #settingsTitle,#settings-tabs {margin-bottom:8px}
+  #settings .settings-grid {margin-top:8px;padding-top:8px;row-gap:6px}
+  #settings .actions {margin-top:10px}
+}
 @media(max-height:600px) and (orientation:landscape) {
   :root {--size:min(60svh,80vw)}
   main {padding:1svh 0}
-  .odds {margin-bottom:4px}
+  #mana-info {margin-bottom:4px}
   .choices {max-width:350px}
   header .ornament {display:none}
 }
 @media(prefers-reduced-motion:reduce) {
   *,*::before,*::after {animation:none!important;transition:none!important}
+  #cast:is(.win,.lose) .aura {animation:result-glow var(--result-duration) ease-in-out!important}
+  #cast:is(.win,.lose) #answer {
+    animation:result-fade-in var(--result-in) ease-out backwards,result-fade-out var(--result-out) ease-in var(--result-fade-start) forwards!important;
+  }
+  #cast:is(.win,.lose) #action {
+    animation:result-fade-in var(--result-subtitle-in) ease-out var(--result-subtitle-delay) backwards,
+      result-fade-out var(--result-out) ease-in var(--result-fade-start) forwards!important;
+  }
 }
 </style>
-
 </head>
 <body>
   <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -191,6 +451,7 @@ h2.ornament::before,h2.ornament::after {width:min(10vw,48px)}
     </symbol>
   </svg>
   <canvas id="sky" aria-hidden="true"></canvas>
+  <canvas id="seal-sides" aria-hidden="true" hidden></canvas>
   <div class="tools">
     <button id="history" aria-label="施法紀錄" title="施法紀錄">
       <svg viewBox="0 0 24 24"><path d="M3 5v5h5M3.5 10a8.8 8.8 0 1 1 .9 6M12 7v5l3.4 2.4"/></svg>
@@ -200,13 +461,17 @@ h2.ornament::before,h2.ornament::after {width:min(10vw,48px)}
     </button>
   </div>
   <main>
+    <div id="success-backdrop" aria-hidden="true"></div>
+    <canvas id="nova-effects" aria-hidden="true" hidden></canvas>
     <header>
       <h1>VoidCaster</h1>
       <div class="ornament">虛空施法者</div>
     </header>
     <div id="stage">
       <canvas id="seal" width="1400" height="1400" aria-hidden="true"></canvas>
+      <canvas id="seal-gpu" aria-hidden="true" hidden></canvas>
       <button id="cast" aria-label="施法一次">
+        <span class="aura" aria-hidden="true"></span>
         <svg class="sigil" viewBox="0 0 100 90" aria-hidden="true">
           <path d="M50 1 54 32 69 21 60 36 89 41 60 46 69 61 54 50 50 86 46 50 31 61 40 46 11 41 40 36 31 21 46 32Z" fill="currentColor"/>
           <path d="M50 20 65 41 50 63 35 41Z" stroke="currentColor" fill="none"/>
@@ -215,15 +480,29 @@ h2.ornament::before,h2.ornament::after {width:min(10vw,48px)}
           <use href="#star" x="78" y="56" width="13" height="13"/>
         </svg>
         <strong id="answer">施法</strong>
-        <span id="action">CAST</span>
+        <span id="action"></span>
       </button>
+      <canvas id="orb-flame" width="228" height="300" aria-hidden="true"></canvas>
     </div>
     <footer>
-      <div class="odds">命中率 <b>10<span>%</span></b></div>
+      <div id="mana-info" aria-live="polite">
+        <span>法力 <b id="mana"></b></span>
+        <span id="cost-line"><span id="cost-label">消耗</span> <b id="cost"></b></span>
+        <div id="power" role="group" aria-label="施法倍率">
+          <button id="power-down" aria-label="降低倍率">−</button>
+          <span>倍率 <b id="power-value">1×</b></span>
+          <button id="power-up" aria-label="提高倍率">+</button>
+        </div>
+      </div>
       <div class="choices" role="group" aria-label="施法次數">
         <button data-count="1" aria-pressed="true"><svg><use href="#star"/></svg>單次施法</button>
         <button data-count="1000" aria-pressed="false"><svg><use href="#triple"/></svg>千次施法</button>
+        <button id="auto-cast" aria-pressed="false">自動施法</button>
       </div>
+      <button id="speed" aria-label="施法速度 1 倍，點擊加速" title="切換施法速度（1～6 倍）">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5l9 7-9 7zm10 0 9 7-9 7z"/></svg>
+        <span id="multiplier">1×</span>
+      </button>
     </footer>
   </main>
   <div class="sr" aria-live="polite" id="live"></div>
@@ -232,13 +511,14 @@ h2.ornament::before,h2.ornament::after {width:min(10vw,48px)}
     <h2 class="ornament" id="heading"></h2>
     <section id="batch" hidden>
       <div class="metrics">
-        <div>命中次數<b id="hits"></b></div>
-        <div>實際命中率<b id="rate"></b></div>
+        <div>成功次數<b id="hits"></b></div>
+        <div>實際成功率<b id="rate"></b></div>
       </div>
+      <div id="batch-mana"></div>
       <div id="stars" aria-hidden="true"></div>
       <div class="summary">
         <span id="misses"></span>
-        <label><input id="only" type="checkbox"> 只看命中</label>
+        <label><input id="only" type="checkbox"> 只看成功</label>
       </div>
       <ol class="list" id="details" tabindex="0" aria-label="逐次結果"></ol>
     </section>
@@ -248,36 +528,305 @@ h2.ornament::before,h2.ornament::after {width:min(10vw,48px)}
     </section>
     <button id="back">返回法陣</button>
   </dialog>
+  <div id="mana-bar">
+    <button id="restart" hidden>重新開始</button>
+    </div>
 <script>
 'use strict'
 
-// Each ring is drawn once, then rotated independently during the ritual.
-const ritual = (() => {
-  const seal = document.querySelector('#seal')
-  const scene = seal.getContext('2d')
-  const sky = document.querySelector('#sky')
-  const space = sky.getContext('2d')
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)')
-  const tau = 2 * Math.PI
-  const gold = '#efd194'
-  const light = '#ffedbc'
-  const violet = '#d6a1ff'
-  let pen
-  function layer(draw) {
-    const canvas = document.createElement('canvas')
-    canvas.width = canvas.height = 1400
-    pen = canvas.getContext('2d')
-    pen.setTransform(2,0,0,2,700,700)
-    pen.lineJoin = 'round'
-    draw()
-    return canvas
+const gameStorage = {
+  read(key) {
+    try { return JSON.parse(localStorage.getItem(key)) }
+    catch { return null }
+  },
+  write(key,value) {
+    try {
+      localStorage.setItem(key,JSON.stringify(value))
+      return true
+    } catch { return false }
+  }
+}
+
+const gameSettings = (() => {
+  const key = 'voidcaster.settings'
+  const presetKey = 'voidcaster.debugPreset'
+  const defaultLife = 3600
+  const pointDelayLimit = 30000
+  const layerOrder = Object.freeze(['compass','outline','runes','lattice'])
+  const timingKeys = Object.freeze([...layerOrder,'halo'])
+  const defaultPoints = [
+    {x:.5,y:.5,min:100,max:100,count:4},
+    {x:.05,y:.25,min:85,max:110,count:4},
+    {x:.95,y:.25,min:85,max:110,count:4},
+    {x:.05,y:.85,min:85,max:110,count:4},
+    {x:.95,y:.85,min:85,max:110,count:4},
+    {x:.5,y:.04,min:85,max:110,count:4}
+  ]
+  const defaultTiming = {in:.56,hold:.48,out:.36}
+  const novaLimits = {delay:30,life:30,count:2000,speed:10}
+  const number = (value,min,max) => Number.isFinite(value) && value>=min && value<=max
+  const integer = (value,min,max) => Number.isSafeInteger(value) && number(value,min,max)
+
+  function normalize(data) {
+    const baseRate = number(data.baseRate,0,100) ? data.baseRate : 10
+    const resultSize = integer(data.resultSize,50,500) ? data.resultSize : 100
+    const resultTiming = {}
+    for (const [phase,fallback] of Object.entries(defaultTiming)) {
+      const seconds = data.resultTiming?.[phase]
+      resultTiming[phase] = number(seconds,0,30) ? seconds : fallback
+    }
+    const savedBackground = data.successBackground
+    const successBackground = {
+      scale:integer(savedBackground?.scale,0,200) ? savedBackground.scale : 100,
+      opacity:integer(savedBackground?.opacity,0,100) ? savedBackground.opacity : 90,
+      in:number(savedBackground?.in,0,30) ? savedBackground.in : .42,
+      out:number(savedBackground?.out,0,30) ? savedBackground.out : .42
+    }
+    const points = defaultPoints.map((fallback,index)=>{
+      const saved = data.points?.[index]
+      const point = {...fallback}
+      point.delay = integer(saved?.delay,0,pointDelayLimit) ? saved.delay : 0
+      point.halo = saved?.halo!==false
+      if (index>0) {
+        if (number(saved?.x,0,1)) point.x = saved.x
+        if (number(saved?.y,0,1)) point.y = saved.y
+        if (saved?.fullHeight===true) point.fullHeight = true
+      }
+      if (integer(saved?.min,10,Number.MAX_SAFE_INTEGER) && integer(saved?.max,saved.min,Number.MAX_SAFE_INTEGER)) {
+        point.min = saved.min
+        point.max = saved.max
+      }
+      if (integer(saved?.count,1,layerOrder.length)) point.count = saved.count
+      return Object.freeze(point)
+    })
+    const timings = {}
+    for (const key of timingKeys) {
+      // Older saves gave the halo the same settings as the outline.
+      const saved = data.timings?.[key] ?? (key==='halo'?timings.outline:null)
+      timings[key] = Object.freeze({
+        delay:integer(saved?.delay,0,Number.MAX_SAFE_INTEGER) ? saved.delay : 0,
+        life:integer(saved?.life,0,Number.MAX_SAFE_INTEGER) ? saved.life : defaultLife,
+        scale:integer(saved?.scale,0,300) ? saved.scale : 100
+      })
+    }
+    const nova = {}
+    for (const [field,max] of Object.entries(novaLimits)) {
+      const value = data.nova?.[field]
+      if (number(value,field==='speed'?.01:0,max) && (field!=='count' || Number.isInteger(value))) {
+        nova[field] = value
+      }
+    }
+    const flameOpacity = data.flame?.opacity ?? data.flame?.coreOpacity
+    const flame = {
+      scale:integer(data.flame?.scale,0,200) ? data.flame.scale : 100,
+      turbulence:integer(data.flame?.turbulence,0,Number.MAX_SAFE_INTEGER) ? data.flame.turbulence : 100,
+      noiseScale:integer(data.flame?.noiseScale,1,Number.MAX_SAFE_INTEGER) ? data.flame.noiseScale : 100,
+      opacity:integer(flameOpacity,0,100) ? flameOpacity : 100,
+      additive:data.flame?.additive===true,
+      speed:number(data.flame?.speed,0,10) ? data.flame.speed : 1,
+      offset:number(data.flame?.offset,-30,30) ? data.flame.offset : 0,
+      fade:number(data.flame?.fade,0,30) ? data.flame.fade : undefined
+    }
+    return Object.freeze({
+      baseRate,resultSize,resultTiming:Object.freeze(resultTiming),successBackground:Object.freeze(successBackground),
+      points:Object.freeze(points),timings:Object.freeze(timings),nova:Object.freeze(nova),flame:Object.freeze(flame)
+    })
+  }
+
+  const local = !!document.getElementById('debug')
+  const legacy = {
+    baseRate:gameStorage.read('voidcaster.baseRate'),
+    resultSize:gameStorage.read('voidcaster.resultSize'),
+    resultTiming:{
+      in:gameStorage.read('voidcaster.resultFadeIn'),
+      hold:gameStorage.read('voidcaster.resultHold'),
+      out:gameStorage.read('voidcaster.resultFadeOut')
+    },
+    timings:gameStorage.read('voidcaster.layerTimings'),
+    nova:gameStorage.read('voidcaster.nova'),
+    points:gameStorage.read('voidcaster.points')
+  }
+  let current = normalize(local ? gameStorage.read(key) ?? legacy : {})
+  let preset = gameStorage.read(presetKey)
+  if (!preset || typeof preset!=='object' || Array.isArray(preset)) preset = null
+
+  function update(patch) {
+    current = normalize({...current,...patch})
+    gameStorage.write(key,current)
+  }
+
+  function novaAt(width) {
+    return {delay:2.2,life:1.35,count:width<600?170:240,speed:1,...current.nova}
+  }
+
+  function layerCount(point) {
+    return Math.min(current.points[0].count,current.points[point].count)
+  }
+
+  function loadPreset() {
+    if (!preset) return {}
+    if (preset.settings) {
+      update(preset.settings)
+      return preset.mana ?? {}
+    }
+
+    // Older presets use the original numeric input ids and store seconds as text.
+    const read = (id,fallback,min,max,whole=false) => {
+      const value = typeof preset[id]==='string' && preset[id].trim() ? Number(preset[id]) : NaN
+      return number(value,min,max) && (!whole || Number.isSafeInteger(value)) ? value : fallback
+    }
+    const resultTiming = {}
+    const timings = {}
+    const nova = {}
+    for (const [phase,seconds] of Object.entries(current.resultTiming)) {
+      resultTiming[phase] = read('result-'+phase,seconds,0,30)
+    }
+    for (const layer of layerOrder) {
+      const fields = current.timings[layer]
+      timings[layer] = {
+        delay:Math.round(read(layer+'-delay',fields.delay/1000,0,Number.MAX_SAFE_INTEGER/1000)*1000),
+        life:Math.round(read(layer+'-life',fields.life/1000,0,Number.MAX_SAFE_INTEGER/1000)*1000),
+        scale:read(layer+'-scale',fields.scale,0,300,true)
+      }
+    }
+    for (const [field,max] of Object.entries(novaLimits)) {
+      nova[field] = read('nova-'+field,current.nova[field],field==='speed'?.01:0,max,field==='count')
+    }
+    update({
+      baseRate:read('probability',current.baseRate,0,100),
+      resultSize:read('result-size',current.resultSize,50,500,true),
+      resultTiming,timings,nova,points:Array.isArray(preset.points)?preset.points:current.points
+    })
+    return {
+      balance:read('mana-balance',undefined,0,Number.MAX_SAFE_INTEGER,true),
+      baseCost:read('base-cost',undefined,1,9999999,true)
+    }
+  }
+
+  return {
+    defaultLife,pointDelayLimit,layerOrder,timingKeys,
+    get current() { return current },
+    get hasPreset() { return !!preset },
+    update,novaAt,layerCount,loadPreset,
+    savePreset({balance,baseCost}) {
+      preset = {settings:current,mana:{balance,baseCost}}
+      return gameStorage.write(presetKey,preset)
+    }
+  }
+})()
+
+;
+'use strict'
+
+function createLedger(local) {
+  const key = local?'voidcaster.session':'voidcaster.playSession'
+  const maxPower = 6
+  const defaults = {balance:10000000,baseCost:1000,power:1}
+  const saved = gameStorage.read(key)
+  const legacy = gameStorage.read(local?'voidcaster.mana':'voidcaster.playMana')
+  const records = saved?.recent ?? gameStorage.read('voidcaster.recent')
+
+  function normalizeMana(candidate) {
+    let {balance,baseCost,power} = candidate ?? {}
+    if (!Number.isSafeInteger(balance) || balance<0) balance = defaults.balance
+    if (!Number.isSafeInteger(baseCost) || baseCost<1 || baseCost>9999999) baseCost = defaults.baseCost
+    if (!Number.isSafeInteger(power) || power<1) power = defaults.power
+    return Object.freeze({balance,baseCost,power:Math.min(power,maxPower)})
+  }
+
+  let mana = normalizeMana(saved?.mana ?? legacy)
+  let recent = Object.freeze(Array.isArray(records)
+    ? records.filter(row=>typeof row==='string' && /^(?:[01]|[01]{1000})$/.test(row)).slice(0,10)
+    : [])
+  let pending = null
+  const cost = count => mana.baseCost * mana.power * count
+  const refundPerHit = () => cost(1) * mana.power
+  const hitCount = bits => bits.split('1').length-1
+
+  function persist() {
+    gameStorage.write(key,{mana,recent})
+  }
+  function updateMana(patch) {
+    if (pending) return
+    const next = {...mana}
+    for (const field of ['balance','baseCost','power']) {
+      if (Number.isSafeInteger(patch[field])) next[field] = patch[field]
+    }
+    mana = normalizeMana(next)
+    persist()
+  }
+
+  // Six full sets of 10,000 equally likely outcomes, at 0.01% resolution.
+  function roll(total,baseRate) {
+    const threshold = Math.round(baseRate*100)
+    const draws = new Uint16Array(total)
+    let result = ''
+    while (result.length < total) {
+      crypto.getRandomValues(draws)
+      for (const draw of draws) {
+        if (draw < 60000) result += draw%10000 < threshold ? '1' : '0'
+        if (result.length === total) break
+      }
+    }
+    return result
+  }
+
+  function begin(count,baseRate) {
+    if (pending || (count!==1 && count!==1000)) return null
+    const spent = cost(count)
+    if (mana.balance<spent) return null
+    const bits = roll(count,baseRate)
+    const hits = hitCount(bits)
+    const afterDebit = mana.balance-spent
+    const refund = Math.min(hits*refundPerHit(),Number.MAX_SAFE_INTEGER-afterDebit)
+    pending = Object.freeze({bits,hits,cost:spent,refund,power:mana.power,afterDebit})
+    mana = Object.freeze({...mana,balance:afterDebit+refund})
+    recent = Object.freeze([bits,...recent].slice(0,10))
+    // One write keeps the balance and history together across reloads.
+    persist()
+    return pending
+  }
+
+  return {
+    maxPower,cost,refundPerHit,hitCount,begin,updateMana,
+    get mana() { return pending ? {...mana,balance:pending.afterDebit} : mana },
+    get recent() { return recent },
+    reveal(result) { if (pending===result) pending = null },
+    resetMana() { updateMana(defaults) }
+  }
+}
+
+;
+'use strict'
+
+// Artwork uses a shared 700-unit coordinate system centered on the cast button.
+const sigils = (() => {
+  const tau = 2*Math.PI
+  const ink = '#100c26'
+  const light = '#fff4cb'
+  const paletteEntries = [
+    ['金紫','#efcb87','#dfbaff','#a35dff'],
+    ['金青','#f3cc84','#80ffe3','#0ab9af'],
+    ['橙紅','#ffcf78','#ffad9a','#f05437'],
+    ['銀藍','#dfebff','#9ae6ff','#3988ff'],
+    ['粉金','#f5d4aa','#ffb0da','#ea50ae'],
+    ['琥珀金','#ffe49e','#fff8b5','#eba51a'],
+    ['黃綠','#e0f6a9','#97ffaf','#31bb55'],
+    ['金紅','#ffcc9e','#ff869b','#d90e40'],
+    ['冰銀','#f2f6ff','#ceecff','#9baac5']
+  ]
+  const palettes = paletteEntries.map(([, ...colors])=>colors)
+  let gold, accent, glow, pen
+  let strokeScale = 1
+  function stroke(color,width) {
+    pen.strokeStyle = color
+    pen.lineWidth = width*strokeScale
+    pen.stroke()
   }
   function circle(r, color, width=1, end=tau) {
     pen.beginPath()
     pen.arc(0,0,r,0,end)
-    pen.strokeStyle = color
-    pen.lineWidth = width
-    pen.stroke()
+    stroke(color,width)
   }
   function path(points, color, width=1, fill=null) {
     pen.beginPath()
@@ -286,9 +835,7 @@ const ritual = (() => {
       pen.fillStyle = fill
       pen.fill()
     }
-    pen.strokeStyle = color
-    pen.lineWidth = width
-    pen.stroke()
+    stroke(color,width)
   }
   function around(count, draw) {
     for (let i=0;i<count;i++) {
@@ -316,40 +863,34 @@ const ritual = (() => {
     ctx.fill()
     ctx.restore()
   }
-  const outline = layer(()=>{
-    const halo = pen.createRadialGradient(0,0,132,0,0,320)
-    halo.addColorStop(0,'#7b3bc795')
-    halo.addColorStop(.32,'#32197465')
-    halo.addColorStop(.62,'#150d28a6')
-    halo.addColorStop(1,'#51189300')
-    pen.fillStyle=halo
-    pen.fillRect(-320,-320,640,640)
-    circle(296,'#dab17163')
+
+  function outline() {
+    circle(296,gold+'77')
     circle(278,gold,1.5)
-    circle(275,'#d99d5880')
-    circle(264,'#f1c57ec9')
-    circle(225,'#eaca8b')
-    circle(221,'#c09453bb')
+    circle(275,gold+'92')
+    circle(264,gold+'cb')
+    circle(225,gold)
+    circle(221,gold+'bd')
     around(144,i=>{
       path([[0,-268],[0,-(i%3?273:276)]],gold,i%3?1:2)
       if(i%3===0) gem(-296,1.2,2,'#f4cd87',gold)
     })
     around(8,i=>{
       pen.rotate(Math.PI/8)
-      path([[-69,-270],[-24,-281],[0,-290],[24,-281],[69,-270]],'#e5b572a6')
+      path([[-69,-270],[-24,-281],[0,-290],[24,-281],[69,-270]],gold+'a6')
       gem(-278,6,12,gold,'#19112d')
       gem(-278,2,5,light,light)
     })
-  })
+  }
   // Hand-drawn glyphs keep the runic band independent of installed fonts.
   const signs = ['0624124226','0026432300','0105244145','0026412145','004022062646','0046264006','0020412446','012003254120','0023430646','0620402303','0224412646','0022432026','0124402602','0641224620','0022432326','0402244026']
-  const runes = layer(()=>{
-    pen.shadowColor='#ffb859'
+  function runes() {
+    pen.shadowColor=gold
     pen.shadowBlur=5
     around(48,i=>{
       pen.translate(0,-244)
       if(i%6===0) {
-        gem(0,6,10,gold,'#3b205c')
+        gem(0,6,10,gold,ink)
         gem(0,1,4,light,light)
         return
       }
@@ -358,45 +899,2295 @@ const ritual = (() => {
       path(pts,gold,1.65)
       if(i%3===0) path([[-5,-12],[5,-12]],gold,1)
     })
-  })
-  const lattice=layer(()=>{
-    pen.shadowColor='#c776ff'
+  }
+  function lattice() {
+    pen.shadowColor=glow
     pen.shadowBlur=9
     around(3,i=>{
       pen.rotate(-2*i*tau/9)
       for(const r of [212,219]) {
         const pts=Array.from({length:4},(_,i)=>[Math.sin(i*tau/3)*r,-Math.cos(i*tau/3)*r])
-        path(pts,r===219?'#f7d7a1':'#c594f7af',r===219?1.6:1)
+        path(pts,r===219?light:accent+'a0',r===219?1.6:1)
       }
     })
     around(9,()=>{
       pen.translate(0,-215)
-      gem(0,4,6,light,'#efbc71')
+      gem(0,4,6,light,gold)
     })
-    circle(187,'#dfb3ffab',1)
+    circle(187,accent+'bb',1)
     circle(170,gold,1.2)
-    circle(163,'#eecbaa')
+    circle(163,gold)
     around(72,i=>{
-      if (i%3===0) gem(-178,2,4,'#f3bbfe','#ffda92')
-      else path([[0,-176],[0,-180]],violet)
+      if (i%3===0) gem(-178,2,4,accent,'#ffda92')
+      else path([[0,-176],[0,-180]],accent)
     })
-  })
-  const compass=layer(()=>{
+  }
+  function compass() {
     around(8,i=>{
       const large=i%2===0
       pen.translate(0,-278)
       pen.scale(large?1:.72,large?1:.72)
       path([[-37,3],[-17,-6],[0,-47],[17,-6],[37,3],[12,8],[0,38],[-12,8],[-37,3]],gold,1.3,'#170d29')
-      gem(0,14,38,gold,'#301657')
+      gem(0,14,38,gold,ink)
       path([[0,-46],[4,-15],[0,-7],[-4,-15],[0,-46]],light,.8,gold)
       pen.shadowBlur=16
-      pen.shadowColor='#ca75ff'
-      gem(0,7,14,light,'#b475f2')
+      pen.shadowColor=glow
+      gem(0,7,14,light,glow)
       gem(-2,3,7,'#ffe9ff','#fff')
       flare(pen,0,-44,large?17:10)
     })
+  }
+  function polygon(sides,r,color,width=1.6,turn=0) {
+    const points=Array.from({length:sides+1},(_,i)=>{
+      const a=turn+tau*i/sides
+      return [r*Math.sin(a),-r*Math.cos(a)]
+    })
+    path(points,color,width)
+  }
+
+  function disk(r,fill,edge=gold,width=1.5) {
+    pen.beginPath()
+    pen.arc(0,0,r,0,tau)
+    pen.fillStyle=fill
+    pen.fill()
+    circle(r,edge,width)
+  }
+
+  function planet(r,ringed=false) {
+    pen.save()
+    const shade=pen.createRadialGradient(-r*.4,-r*.45,0,0,0,r)
+    shade.addColorStop(0,light)
+    shade.addColorStop(.24,accent)
+    shade.addColorStop(.65,glow)
+    shade.addColorStop(1,ink)
+    pen.shadowColor=glow
+    pen.shadowBlur=12
+    disk(r,shade,light,1.4)
+    if (ringed) {
+      pen.rotate(-.45)
+      pen.beginPath()
+      pen.ellipse(0,0,r*1.65,r*.4,0,-.8,Math.PI+.8)
+      stroke(light,2.4)
+    }
+    pen.restore()
+  }
+
+  function crescent(r) {
+    disk(r,ink,accent,1.3)
+    pen.beginPath()
+    pen.arc(0,0,r,-Math.PI/2,Math.PI/2)
+    pen.bezierCurveTo(-r*.23,r*.4,-r*.23,-r*.4,0,-r)
+    pen.fillStyle=light
+    pen.fill()
+  }
+
+  // Central tracery extends past the orb so the star points stay legible.
+  function squares() {
+    circle(216,accent)
+    circle(157,gold,2)
+    around(2,i=>{
+      pen.rotate(-i*Math.PI*.75)
+      polygon(4,219,light,2.5)
+      polygon(4,208,accent)
+      polygon(4,200,glow)
+    })
+    around(8,()=>{
+      gem(-193,7,16,gold,ink)
+      gem(-193,2,7,accent,accent)
+      flare(pen,0,-218,10)
+    })
+  }
+
+  function hexagram() {
+    circle(214,gold)
+    circle(201,accent)
+    polygon(6,209,gold,1.3)
+    around(2,()=>{
+      polygon(3,220,light,2.8)
+      polygon(3,210,glow,2)
+    })
+    around(6,()=>{
+      gem(-190,9,19,accent,ink)
+      pen.translate(0,-190)
+      planet(5)
+      pen.rotate(tau/12)
+      flare(pen,0,-30,7)
+    })
+  }
+
+  function etchedRim(outer,inner,count) {
+    circle(outer,gold,1.6)
+    circle(inner,accent+'bd',1.1)
+    around(count,i=>{
+      const depth=i%4===0?inner+1:outer-(outer-inner)*.48
+      path([[0,-outer+2],[0,-depth]],gold+'a6',i%4===0?1.2:.75)
+    })
+  }
+
+  function pairedTriangles(r,color,width) {
+    polygon(3,r,color,width)
+    polygon(3,r,color,width,Math.PI)
+  }
+
+  function planetaryGlyph(metal,size) {
+    pen.save()
+    pen.scale(size/10,size/10)
+    if (metal==='gold') {
+      circle(6,light,1.5)
+      disk(1.6,light,light,.7)
+    } else if (metal==='silver') {
+      pen.beginPath()
+      pen.arc(0,0,7,-1.05,1.05,true)
+      pen.bezierCurveTo(-4,4.8,-4,-4.8,7*Math.cos(1.05),-7*Math.sin(1.05))
+      pen.closePath()
+      stroke(light,1.45)
+    } else {
+      circle(4,light,1.5)
+      path([[0,4],[0,10]],light,1.5)
+      path([[-3,7],[3,7]],light,1.5)
+      if (metal==='mercury') {
+        pen.beginPath()
+        pen.arc(0,-7,3.7,0,Math.PI)
+        stroke(light,1.5)
+      }
+    }
+    pen.restore()
+  }
+
+  // Reference sheet, in row order. The framing fits inside the other three layers.
+  function twinDials() {
+    const dials=[[-85,7,76,true],[87,82,53,false]]
+    const inscriptions=[
+      'Prima materia · Semen mundi · Corpus et anima',
+      'Solve et coagula · In igne · Vis occulta',
+      'Per ignem ad salem · In vase · Materia fixa',
+      'Sol et Luna · Lux in tenebris · Circulus vitae'
+    ]
+    circle(217,gold,1.45)
+    pen.save()
+    pen.translate(-1.5,1)
+    circle(211,accent+'a6',.8)
+    pen.restore()
+    circle(190,gold+'a3',.95)
+    around(4,i=>{
+      pen.save()
+      pen.translate(0,-201)
+      manuscriptMark(i,6.5)
+      pen.restore()
+      writeArc(inscriptions[i],200,tau/8,tau/4-.15,14,light)
+    })
+    around(48,i=>{
+      const depth=i%4===0?207:212
+      pen.rotate(Math.sin(i*2.3)*.007)
+      path([[0,-215],[i%2?1:-1,-depth]],gold+'ac',i%4===0?.75:.5)
+    })
+
+    // Leave the interiors of both dials clear of the construction strokes.
+    pen.save()
+    pen.beginPath()
+    pen.rect(-218,-218,436,436)
+    for (const [x,y,r] of dials) {
+      pen.moveTo(x+r,y)
+      pen.arc(x,y,r,0,tau)
+    }
+    pen.clip('evenodd')
+    path([[12,-178],[-172,83],[156,98],[12,-178]],gold+'c2',1.1)
+    path([[22,-166],[-158,72],[148,87],[22,-166]],accent+'8c',.72)
+    path([[-158,-93],[-31,-123],[129,-87],[174,31]],gold+'76',.72)
+    path([[-153,113],[-77,150],[63,169],[145,125]],accent+'9a',.72)
+    path([[-116,-126],[25,17],[145,121]],gold+'69',.66)
+    path([[135,-110],[23,52],[-110,143]],gold+'69',.66)
+    writeNote('in spiritu',16,-119,-.17,13)
+    writeNote('volatilis',111,-72,.67,12)
+    writeNote('corpus fixum',-106,107,.37,12)
+    writeNote('in vase clauso',-22,143,.12,12)
+    pen.restore()
+
+    for (const [x,y,r,sulfur] of dials) {
+      pen.save()
+      pen.translate(x,y)
+      circle(r,gold,1.26)
+      pen.save()
+      pen.translate(-1,1)
+      circle(r-4,accent+'a0',.7)
+      pen.restore()
+      circle(r-13,gold+'af',.9)
+      circle(r*.38,accent+'9c',.9)
+      if (!sulfur) circle(r*.5,gold+'87',.68)
+      writeArc(sulfur?'regnum sulphuris':'sal fixum',r-9,-.35,2.25,sulfur?10:8.5,light)
+      writeArc(sulfur?'ignis et aer':'terra et aqua',r-9,Math.PI+.22,2.25,sulfur?10:8.5,light)
+      pen.save()
+      pen.rotate(sulfur?.13:-.2)
+      if (sulfur) {
+        path([[0,-25],[17,4],[-16,5],[0,-25]],light,2)
+        path([[0,5],[-1,25]],light,1.8)
+        path([[-10,16],[11,14]],light,1.8)
+      } else {
+        circle(14,light,1.85)
+        path([[-14,1],[14,-1]],light,1.85)
+      }
+      pen.restore()
+      around(4,i=>{
+        pen.rotate(tau/8)
+        pen.translate(0,-r*.59)
+        const size=r*.097
+        polygon(3,size,i%2?accent:gold,.9,i<2?0:Math.PI)
+        if (i%2) path([[-size*.67,0],[size*.67,0]],accent,.85)
+      })
+      const metals=sulfur?['gold','mercury']:['silver','copper']
+      around(2,i=>{
+        pen.rotate(tau/4)
+        pen.translate(0,-r*.59)
+        pen.rotate(-tau/4-i*Math.PI+.12*i)
+        planetaryGlyph(metals[i],r*.135)
+      })
+      around(16,i=>{
+        const tick=i%4===0?6:3
+        pen.rotate(.013*Math.sin(i*3.7))
+        path([[0,-r+15],[1,-r+15+tick]],gold+'95',.58)
+      })
+      pen.restore()
+    }
+  }
+
+  function wovenHexagram() {
+    circle(216,gold,2)
+    circle(206,accent+'c7',1.25)
+    polygon(6,211,gold,1.6)
+    polygon(6,190,accent+'9a',1.1,tau/12)
+    pairedTriangles(182,light,1.65)
+    around(6,()=>gem(-199,2.5,5,gold,glow))
+  }
+
+  function concentricDiamond() {
+    circle(218,gold,1.7)
+    circle(207,accent+'c0',1.1)
+    polygon(4,207,light,1.8)
+    polygon(4,207,gold,1.25,tau/8)
+    circle(143,accent,1.45)
+    circle(124,gold,1.65)
+    circle(108,light,1.3)
+  }
+
+  function orbitDiamond() {
+    etchedRim(217,200,64)
+    polygon(4,193,light,1.65)
+    polygon(4,180,accent+'bd',1.25,tau/8)
+    circle(113,accent+'8a')
+    pen.save()
+    pen.rotate(-.52)
+    pen.beginPath()
+    pen.ellipse(0,0,126,59,0,0,tau)
+    stroke(gold+'a3',1.1)
+    pen.restore()
+    for (const [x,y] of [[-118,25],[92,-67],[40,98]]) {
+      pen.save()
+      pen.translate(x,y)
+      disk(4,glow,light)
+      pen.restore()
+    }
+  }
+
+  function inscribedHexagram() {
+    etchedRim(218,206,80)
+    circle(190,gold,1.55)
+    circle(179,accent,1.35)
+    pairedTriangles(177,light,1.9)
+    around(6,()=>gem(-187,2.2,4,accent,glow))
+  }
+
+  function threeOrbits() {
+    circle(216,gold,1.7)
+    circle(181,accent,1.35)
+    around(12,i=>{
+      pen.translate(0,-199)
+      etchedRune(i,10.5,i%2?accent:light)
+    })
+    around(3,()=>{
+      pen.translate(0,-49)
+      circle(113,light,1.55)
+    })
+    pen.save()
+    pen.translate(-100,101)
+    circle(23,accent,1.5)
+    circle(15,gold,1.2)
+    circle(7,light)
+    pen.restore()
+  }
+
+  function hexagonFrame() {
+    polygon(6,215,light,2.5,tau/12)
+    polygon(6,202,glow,1.15,tau/12)
+    polygon(4,189,gold,1.9)
+    polygon(4,174,accent,1.6,tau/8)
+    polygon(4,160,gold+'a3',1.05,tau/8)
+  }
+
+  function layeredDiamond() {
+    polygon(4,213,light,2)
+    polygon(4,202,accent,1.2)
+    polygon(4,174,gold,1.55,tau/8)
+    polygon(4,152,accent+'a6',1.1)
+    circle(147,gold+'7f',1)
+    around(4,()=>gem(-202,3,5,gold,glow))
+  }
+
+  function engravedDiamond() {
+    etchedRim(217,202,88)
+    circle(190,accent+'9c',1.1)
+    polygon(4,185,light,2.1)
+    around(4,()=>gem(-191,2.4,4.5,gold,glow))
+  }
+
+  function engravedOctagram() {
+    etchedRim(218,190,48)
+    circle(209,gold+'90')
+    circle(195,accent+'a3')
+    polygon(4,187,light,1.95)
+    polygon(4,187,light,1.95,tau/8)
+    polygon(4,172,glow+'bd',1.1)
+    polygon(4,172,accent+'bd',1.1,tau/8)
+    around(8,()=>gem(-203,3.2,7,gold,glow+'75'))
+  }
+
+  const runeStrokes = [
+    [[[-4,-8],[-4,8]],[[-4,-3],[5,-8]],[[-4,2],[5,-3]]],
+    [[[-5,8],[-5,-8],[5,-2],[5,8]]],
+    [[[-2,-8],[-2,8]],[[-2,-5],[5,0],[-2,5]]],
+    [[[-5,8],[-5,-8],[4,-8],[5,-4],[-5,0],[5,8]]],
+    [[[5,-8],[-4,0],[5,8]]],
+    [[[-5,-8],[5,8]],[[5,-8],[-5,8]]],
+    [[[-5,-8],[-5,8]],[[5,-8],[5,8]],[[-5,-5],[5,5]]],
+    [[[0,-8],[0,8]],[[-5,-2],[0,-8],[5,-2]]],
+    [[[0,8],[0,-8],[5,-4]]],
+    [[[-5,8],[5,-4],[0,-8],[-5,-4],[5,8]]]
+  ]
+
+  function etchedRune(index,size,color=light) {
+    pen.save()
+    pen.scale(size/8,size/8)
+    for (const line of runeStrokes[index%runeStrokes.length]) path(line,color,1.05)
+    pen.restore()
+  }
+
+  function starVertex(sides,i,r) {
+    const angle=i*tau/sides
+    return [r*Math.sin(angle),-r*Math.cos(angle)]
+  }
+
+  function lunarHeptagram() {
+    const radius=188
+    circle(218,gold,2.1)
+    circle(202,accent+'c4',.9)
+    circle(194,gold+'78',.65)
+    around(14,i=>{
+      pen.translate(0,-210)
+      if (i%2===0) {
+        pen.rotate(i*tau/28)
+        disk(4.45,i%4?glow+'55':gold,gold,.8)
+        if (i%4) circle(2.7,light,.65)
+      } else etchedRune(i,4.6,accent)
+    })
+    around(53,i=>{
+      const r=58+i*37%118
+      pen.translate(0,-r)
+      disk(i%5===0?1.35:.72,i%5===0?light:gold+'a6',accent+'81',.25)
+    })
+    path(Array.from({length:8},(_,i)=>starVertex(7,i*3,131)),light+'b7',.95)
+    const frame=Array.from({length:8},(_,i)=>starVertex(7,i*2,radius))
+    const ribbon=points=>{
+      path(points,ink,12)
+      path(points,gold,8.5)
+      path(points,light+'82',.7)
+    }
+    pen.save()
+    pen.lineJoin='miter'
+    pen.miterLimit=3
+    ribbon(frame)
+    // Restore the upper ribbon at each neighboring chord intersection.
+    const [bx,by]=frame[1]
+    const [cx,cy]=starVertex(7,1,radius)
+    const [dx,dy]=starVertex(7,3,radius)
+    const spanX=dx-cx,spanY=dy-cy
+    const step=(cx*spanY-(cy+radius)*spanX)/(bx*spanY-(by+radius)*spanX)
+    around(7,()=>{
+      const x=step*bx,y=-radius+step*(by+radius)
+      pen.beginPath()
+      pen.arc(x,y,15,0,tau)
+      pen.clip()
+      ribbon(frame.slice(0,2))
+    })
+    pen.restore()
+  }
+
+  function runicTriquetra() {
+    const centerY=103
+    const radius=centerY*Math.sqrt(3)
+    circle(170,ink,12)
+    circle(170,gold,11)
+    circle(170,ink,9)
+    around(18,i=>{
+      pen.translate(0,-170)
+      etchedRune(i,6.25,accent)
+    })
+    const band=()=>{
+      stroke(ink,17)
+      stroke(gold,14.5)
+      stroke(ink,12.5)
+    }
+    const inscription=(angle,i)=>{
+      pen.save()
+      pen.translate(radius*Math.cos(angle),centerY+radius*Math.sin(angle))
+      pen.rotate(angle+Math.PI/2)
+      etchedRune(i,7.1)
+      pen.restore()
+    }
+    const marks=[.09,.18,.26,.41,.5,.59,.74,.82,.91]
+    pen.save()
+    pen.lineJoin='miter'
+    pen.miterLimit=2.4
+    pen.beginPath()
+    for (let i=0;i<3;i++) {
+      pen.save()
+      pen.rotate(-i*tau/3)
+      pen.arc(0,centerY,radius,Math.PI,tau)
+      pen.restore()
+    }
+    pen.closePath()
+    band()
+    around(3,i=>{
+      for (const [j,t] of marks.entries()) inscription(Math.PI*(1+t),i*4+j)
+    })
+    around(3,()=>{
+      pen.beginPath()
+      pen.arc(radius/2,-centerY/2,21,0,tau)
+      pen.clip()
+      pen.beginPath()
+      pen.arc(0,centerY,radius,Math.PI,tau)
+      band()
+    })
+    pen.restore()
+    around(3,i=>{
+      pen.translate(0,-126)
+      if (i===0) {
+        circle(23,accent,1.2)
+        path(Array.from({length:6},(_,j)=>starVertex(5,j*2,20)),gold,1.1)
+      } else {
+        pen.rotate(i===1?.6:-.6)
+        paintedCrescent(17,15,6,.74)
+      }
+    })
+  }
+
+  // Middle band: alternating alphabet, lunar phases, time and orbit motifs.
+  function phases() {
+    circle(228,accent,1.4)
+    circle(260,gold,1.5)
+    around(24,i=>{
+      pen.translate(0,-244)
+      if (i%2) {
+        gem(0,15,5,gold,ink)
+        flare(pen,0,0,9)
+      } else if (i%6===0) {
+        planet(11)
+      } else {
+        pen.rotate(i%6===2?Math.PI:0)
+        crescent(10)
+      }
+    })
+  }
+
+  function clock() {
+    const numerals=['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI']
+    pen.textAlign='center'
+    pen.textBaseline='middle'
+    pen.font='bold 26px Georgia, serif'
+    pen.fillStyle=light
+    around(12,i=>{
+      pen.fillText(numerals[i],0,-242)
+      pen.rotate(tau/24)
+      gem(-243,4,10,accent,glow)
+    })
+    circle(226,gold)
+    circle(260,accent)
+    around(60,i=>path([[0,-259],[0,i%5?-254:-251]],gold,1.6))
+  }
+
+  function orbits() {
+    around(3,i=>{
+      pen.beginPath()
+      pen.ellipse(0,0,263,211,0,0,tau)
+      stroke(i===0?light:accent,1.8)
+      pen.save()
+      pen.translate(263,0)
+      planet(i===0?14:9,i===0)
+      pen.restore()
+      pen.translate(-228,105.5)
+      disk(5,ink,light)
+    })
+    circle(236,gold+'a0')
+  }
+
+  // Outer tracks separate the lettering from the rotating satellite seals.
+  function clockwork() {
+    circle(266,accent,2)
+    circle(273,gold,1.5)
+    circle(292,gold,2)
+    around(120,i=>{
+      path([[0,-292],[0,i%5?-282:-274]],i%5?gold:accent,i%5?1.4:3)
+      if(i%10===0) {
+        gem(-284,7,15,light,ink)
+        gem(-284,3,6,accent,accent)
+      }
+    })
+  }
+
+  function eclipses() {
+    circle(268,accent,2)
+    circle(300,gold)
+    around(2,()=>{
+      pen.save()
+      pen.translate(13,0)
+      circle(281,gold,1.6)
+      pen.restore()
+      pen.beginPath()
+      pen.moveTo(79,-285)
+      pen.bezierCurveTo(336,-195,336,195,79,285)
+      pen.arc(0,0,296,1.3,-1.3,true)
+      pen.fillStyle=glow+'aa'
+      pen.fill()
+      stroke(accent,1.4)
+      pen.translate(280,0)
+      crescent(13)
+    })
+  }
+
+  // Satellites mask the lines behind them just like little enamel medallions.
+  function medallion(r,kind) {
+    pen.save()
+    pen.scale(r/50,r/50)
+    disk(50,ink,gold,2.3)
+    circle(45,accent,1.3)
+    if(kind===0) {
+      polygon(3,40,gold,2.2)
+      polygon(3,40,accent,2.2,Math.PI)
+      circle(21,gold)
+      planet(10)
+    } else if(kind===1) {
+      around(3,()=>{
+        pen.translate(0,-13)
+        circle(24,accent,2)
+      })
+      flare(pen,0,0,14)
+    } else {
+      circle(34,accent)
+      pen.rotate(.65)
+      path([[0,-45],[0,45]],gold,2)
+      planet(17,true)
+      pen.translate(0,-34)
+      disk(5,light)
+    }
+    pen.restore()
+  }
+
+  function triad() {
+    polygon(3,291,gold,2)
+    polygon(3,298,accent,1.2)
+    around(3,i=>{
+      pen.save()
+      pen.translate(0,-283)
+      medallion(54,i)
+      pen.restore()
+      pen.rotate(tau/6)
+      pen.translate(0,-292)
+      disk(22,ink,accent)
+      crescent(14)
+      flare(pen,0,-27,10)
+    })
+  }
+
+  function armillary() {
+    circle(307,accent,1.3,4.4)
+    around(5,i=>{
+      pen.translate(0,-291)
+      if(i===0 || i===3) {
+        medallion(i===0?51:39,2)
+      } else {
+        disk(24,ink,gold)
+        planet(i===1?14:11,true)
+      }
+    })
+    around(5,i=>{
+      pen.rotate(.27)
+      pen.translate(0,-307)
+      disk(i%2?6:4,light,accent)
+    })
+  }
+
+  function lunarCrown() {
+    around(4,i=>{
+      pen.save()
+      pen.translate(0,-291)
+      disk(33,ink,gold,2)
+      circle(29,accent)
+      pen.rotate(i%2?Math.PI:0)
+      crescent(22)
+      pen.restore()
+      pen.rotate(tau/8)
+      path([[-45,-269],[0,-320],[45,-269],[0,-288],[-45,-269]],accent,1.8,ink)
+      gem(-305,7,29,gold,glow)
+      flare(pen,0,-315,14)
+    })
+  }
+
+  // Narrow inner bands.
+  function constellations() {
+    around(8,()=>{
+      const points=[[-93,-225],[-51,-246],[-12,-232],[21,-252],[53,-233],[93,-225]]
+      path(points,accent,1.8)
+      for (const [x,y] of points.slice(1)) flare(pen,x,y,x===21?11:6)
+    })
+  }
+
+  function manuscriptPen(size) {
+    pen.font='italic '+size+'px "Segoe Script", "Apple Chancery", "Lucida Handwriting", cursive'
+    pen.textAlign='center'
+    pen.textBaseline='middle'
+  }
+
+  function writeNote(text,x,y,angle,size) {
+    pen.save()
+    pen.translate(x,y)
+    pen.rotate(angle)
+    manuscriptPen(size)
+    pen.fillStyle=light
+    pen.fillText(text,0,0)
+    pen.restore()
+  }
+
+  function writeArc(text,r,angle,span,size,color=gold) {
+    pen.save()
+    manuscriptPen(size)
+    const words=text.split(' ')
+    const widths=words.map(word=>pen.measureText(word).width)
+    const gap=size*.31
+    const total=widths.reduce((a,b)=>a+b,0)+gap*(words.length-1)
+    const fit=Math.min(1,r*span/total)
+    let from=-total/2
+    words.forEach((word,i)=>{
+      const width=widths[i]
+      pen.save()
+      pen.rotate(angle+(from+width/2)*fit/r)
+      pen.translate(0,-r+Math.sin(i*2.4)*size*.055)
+      pen.rotate(Math.sin(i*1.7)*.055)
+      pen.scale(fit,1)
+      pen.fillStyle=color
+      pen.fillText(word,0,0)
+      pen.restore()
+      from+=width+gap
+    })
+    pen.restore()
+  }
+
+  // Small pen marks are drawn independently of the manuscript lettering.
+  function manuscriptMark(index,r) {
+    pen.save()
+    pen.scale(r/10,r/10)
+    if (index===0) {
+      pen.beginPath()
+      pen.ellipse(0,-1,7,4,-.23,0,tau)
+      stroke(light,1.55)
+      path([[1,-9],[-2,8]],light,1.6)
+    } else if (index===1) {
+      pen.beginPath()
+      pen.arc(2,-2,4,-.1,tau*.86)
+      stroke(light,1.55)
+      path([[-5,5],[5,6]],light,1.5)
+    } else if (index===2) {
+      path([[0,-9],[1,8]],light,1.55)
+      path([[-8,-1],[8,1]],light,1.45)
+      path([[-5,-6],[5,6]],light,1.3)
+      path([[5,-6],[-5,6]],light,1.3)
+    } else {
+      circle(5.8,light,1.55)
+      disk(1.8,light,light,.7)
+      path([[0,5],[0,9]],light,1.4)
+    }
+    pen.restore()
+  }
+
+  const sunInscriptions=['Sol et Luna in circulo','In luce forma surgit','Per umbram ad lumen','Orbem regunt dies et nox']
+  const instrumentInscriptions=['Draw the circle by measure','As above, so below','Let the three meet as one','Return the line to the centre']
+
+  function scriptBand(inner,outer,inscriptions,size,markScale=1) {
+    circle(outer,gold,1.55)
+    circle(inner,accent+'c7',1.15)
+    const radius=(inner+outer)/2
+    const markRadius=size*.63*markScale
+    const clearance=Math.max(.09,(markRadius+4)/radius)
+    around(4,i=>{
+      pen.save()
+      pen.translate(0,-radius)
+      disk(markRadius,ink,gold+'d7',1.2)
+      manuscriptMark(i,size*.49*markScale)
+      pen.restore()
+      writeArc(inscriptions[i],radius,tau/8,tau/4-2*clearance,size,light)
+    })
+  }
+
+  function solarLunarFrame() {
+    circle(264,gold,2)
+    scriptBand(228,255,sunInscriptions,17)
+    polygon(4,228,gold,1.85,tau/16)
+    polygon(4,228,accent,1.65,3*tau/16)
+    around(8,i=>{
+      pen.rotate(tau/16)
+      pen.translate(0,-204)
+      manuscriptMark(i%4,9.2)
+    })
+    circle(176,accent+'a0',1.2)
+  }
+
+  function paintedCrescent(outer,inner,offset,brightness) {
+    // The two circle intersections are the crescent's tips.
+    const x=(outer*outer-inner*inner+offset*offset)/(2*offset)
+    const outerAngle=Math.acos(x/outer)
+    const innerAngle=Math.acos((x-offset)/inner)
+    pen.save()
+    pen.lineJoin='round'
+    pen.beginPath()
+    pen.arc(0,0,outer,-outerAngle,outerAngle,true)
+    pen.arc(offset,0,inner,innerAngle,-innerAngle)
+    pen.closePath()
+    pen.fillStyle=ink
+    pen.fill()
+    const metal=pen.createLinearGradient(-outer,-outer*.25,outer*.5,outer*.62)
+    metal.addColorStop(0,accent)
+    metal.addColorStop(.42,light)
+    metal.addColorStop(1,gold)
+    pen.globalAlpha=brightness
+    pen.fillStyle=metal
+    pen.fill()
+    pen.restore()
+    stroke(light,1.45)
+  }
+
+  function moonCrest() {
+    pen.save()
+    pen.translate(0,-170)
+    disk(63,ink+'ec',gold,2)
+    circle(56,accent+'b8')
+    pairedTriangles(54,gold+'af',1.2)
+    writeArc('Luna',49,.14,1.2,12,light)
+    pen.translate(2,4)
+    pen.rotate(Math.PI+.36)
+    paintedCrescent(41,39,15,.96)
+    pen.restore()
+  }
+
+  function lunarSunburst() {
+    solarLunarFrame()
+    circle(152,gold,1.65)
+    circle(140,accent+'b3',1.25)
+    around(40,i=>{
+      const tip=i%5===0?151:139
+      path([[0,-68],[0,-tip]],i%5===0?light:gold+'bc',i%5===0?1.6:1.05)
+    })
+    pen.save()
+    pen.translate(-4,3)
+    pen.rotate(-.12)
+    paintedCrescent(154,132,38,.54)
+    pen.restore()
+    disk(61,ink+'73',light,1.95)
+    writeArc('Luna crescit',170,-1.84,1.28,13,light)
+    writeArc('Sol invictus',161,1.42,1.25,13,light)
+    moonCrest()
+  }
+
+  function lunarFlame() {
+    solarLunarFrame()
+    around(20,i=>{
+      if (i%2===0) {
+        path([[-15,-71],[3,-155],[16,-71]],light,1.65,glow+'2e')
+      } else {
+        pen.beginPath()
+        pen.moveTo(-12,-70)
+        pen.bezierCurveTo(-21,-98,22,-116,5,-155)
+        pen.bezierCurveTo(38,-126,19,-100,10,-70)
+        pen.closePath()
+        pen.fillStyle=glow+'24'
+        pen.fill()
+        stroke(accent,1.45)
+      }
+    })
+    circle(163,gold+'a0',1.05)
+    disk(65,ink+'76',light,2)
+    writeArc('Ignis solis',168,1.46,1.13,13,light)
+    writeArc('Lumen Lunae',168,-1.84,1.22,13,light)
+    moonCrest()
+  }
+
+  function triangleInstrument() {
+    circle(264,gold,2.35)
+    circle(213,gold+'ba',1.1)
+    polygon(3,224,light,2,Math.PI)
+    polygon(3,192,accent+'bd',1.45)
+    const sectors=['Linea prima','Linea secunda','Linea tertia']
+    around(3,i=>{
+      pen.rotate(Math.PI)
+      pen.translate(0,-224)
+      for (const r of [61,78]) {
+        pen.beginPath()
+        pen.arc(0,0,r,.25,Math.PI-.25)
+        stroke(gold,1.4)
+      }
+      for (let i=1;i<=5;i++) {
+        const angle=i*Math.PI/6
+        path([[0,0],[60*Math.cos(angle),60*Math.sin(angle)]],accent+'ac',1.1)
+      }
+      writeArc(sectors[i],69,Math.PI,1.78,12.5,light)
+    })
+    circle(78,accent+'c7',1.15)
+    circle(104,gold,1.45)
+    writeArc('Orbis interior',91,tau/6,1.4,14,light)
+    writeArc('Ex uno tria',91,Math.PI,1.4,14,light)
+    circle(64,light,1.75)
+    around(6,()=>path([[0,0],[0,-64]],gold,1.6))
+    disk(4,glow,light)
+    around(3,i=>{
+      pen.translate(0,-119)
+      disk(34,ink,gold,1.6)
+      circle(24,accent+'a8',1.15)
+      manuscriptMark(i,18)
+    })
+    scriptBand(219,254,instrumentInscriptions,19,2)
+  }
+
+  function radiantIndex() {
+    circle(260,gold,1.85)
+    circle(252,accent+'a3',1.15)
+    circle(237,gold,1.55)
+    circle(230,gold+'ae',.85)
+    around(16,i=>{
+      pen.translate(0,-244)
+      if (i%4===0) manuscriptMark(i/4,6.1)
+      else {
+        const glyph=signs[i].match(/../g)
+        path(glyph.map(([x,y])=>[(x-2)*1.55,(y-3)*1.25]),gold+'d8',1.1)
+        pen.translate(13,0)
+        disk(1.4,accent,accent,.6)
+      }
+    })
+    around(144,i=>{
+      path([[0,-228],[0,-191]],i%6===0?gold:accent+'9f',i%6===0?1.15:.66)
+    })
+    for (const [r,width] of [[191,2],[186,1.3],[181,.95],[170,1.85]]) circle(r,gold,width)
+    around(4,i=>{
+      path([[-12,-191],[0,i%2?-229:-258],[12,-191],[-12,-191]],
+        light,i%2?1.35:1.85,i%2?ink:gold)
+      path([[0,-193],[0,i%2?-225:-248]],i%2?accent:ink+'87',1.05)
+    })
+
+    circle(159,accent+'af',1.05)
+    circle(120,gold,1.6)
+    circle(111,accent+'bd',1)
+    around(12,i=>{
+      pen.save()
+      pen.translate(0,-141)
+      pen.rotate(i%2?.14:-.09)
+      const glyph=signs[(i*7)%signs.length].match(/../g)
+      const points=glyph.map(([x,y])=>[(x-2)*4.1,(y-3)*3.8])
+      pen.beginPath()
+      pen.moveTo(...points[0])
+      points.slice(1,-1).forEach(([x,y],j)=>{
+        const [nextX,nextY]=points[j+2]
+        pen.quadraticCurveTo(x,y,(x+nextX)/2,(y+nextY)/2)
+      })
+      pen.lineTo(...points.at(-1))
+      stroke(light,1.45)
+      pen.restore()
+      pen.rotate(tau/24)
+      path([[0,-157],[0,-122]],gold+'8e',1.0)
+      pen.rotate(-tau/48)
+      gem(-155,1.5,2.8,gold,accent)
+    })
+    circle(103,gold,1.55)
+    circle(96,accent+'a5',.9)
+    around(84,i=>path([[0,-95],[0,-53]],i%7===0?light:gold+'b0',i%7===0?1.25:.75))
+    circle(53,gold,1.85)
+    circle(48,accent,1.05)
+    circle(43,gold,1.2)
+    circle(34,accent+'be',1.0)
+    pen.beginPath()
+    pen.moveTo(-16,-16)
+    pen.bezierCurveTo(-8,-17,-3,-7,0,3)
+    pen.bezierCurveTo(3,-7,8,-17,16,-16)
+    stroke(light,2.85)
+    path([[0,3],[0,17]],light,2.85)
+    path([[-7,17],[7,17]],light,2.55)
+  }
+
+  function inkedLoop(radius,phase,color,width,fill) {
+    const points=Array.from({length:97},(_,i)=>{
+      const a=i*tau/96
+      const r=radius+1.15*Math.sin(a*5+phase)+.67*Math.cos(a*9-phase)
+      return [r*Math.sin(a),-r*Math.cos(a)]
+    })
+    path(points,color,width,fill)
+  }
+
+  function sketchTriangle(vertices,width,fill) {
+    const points=vertices.flatMap(([x,y],i)=>{
+      const [nx,ny]=vertices[(i+1)%3]
+      const dx=nx-x,dy=ny-y,length=Math.hypot(dx,dy)
+      return [[x,y],[x+dx*.29-dy*1.8/length,y+dy*.29+dx*1.8/length],
+        [x+dx*.68+dy*1.3/length,y+dy*.68-dx*1.3/length]]
+    })
+    points.push(vertices[0])
+    path(points,ink+'ef',width+3,fill)
+    path(points,gold,width)
+    vertices.forEach(([x,y],i)=>{
+      const [nx,ny]=vertices[(i+1)%3]
+      const dx=nx-x,dy=ny-y,length=Math.hypot(dx,dy)
+      const inset=width/2+3.35
+      const line=[[x+dx*.095-dy*inset/length,y+dy*.095+dx*inset/length],
+        [x+dx*.47-dy*(inset+1.5)/length,y+dy*.47+dx*(inset+1.5)/length],
+        [x+dx*.92-dy*inset/length,y+dy*.92+dx*inset/length]]
+      path(line,accent+'bb',.85)
+    })
+  }
+
+  function triangleThreeSeals() {
+    const inscriptions=[
+      'Vis in figura · In circulo', 'Signum et lumen · Mensura',
+      'Tria in uno · Forma arcana', 'In circulo custodia · Vinculum'
+    ]
+    inkedLoop(264,0,gold,2.55)
+    inkedLoop(258,.8,accent+'c0',1.2)
+    scriptBand(223,243,inscriptions,14)
+    around(4,i=>{
+      const notes=['Orbis signatus','Custodia figurae','Tria signa','Limen et lumen']
+      writeArc(notes[i],251,tau/8,tau/4-.18,9.5,gold+'cf')
+    })
+    inkedLoop(214,2,gold+'a6',1.15)
+    around(72,i=>{
+      pen.rotate(Math.sin(i*1.8)*.007)
+      path([[0,-222],[i%3===0?1.4:-1,-(i%3===0?214:218)]],gold+'95',i%3===0?1.0:.64)
+    })
+    sketchTriangle([[1,-263],[227,133],[-227,130]],6.7)
+    for (const [vertices,x,y,rune] of [
+      [[[-179,-194],[-141,-66],[-252,-78]],-190,-106,9],
+      [[[179,-194],[252,-78],[141,-66]],190,-106,7],
+      [[[0,135],[62,256],[-62,256]],0,217,1]
+    ]) {
+      sketchTriangle(vertices,4.2,ink+'ef')
+      pen.save()
+      pen.translate(x,y)
+      etchedRune(rune,16.5,light)
+      pen.restore()
+    }
+    writeNote('ligatura',-103,-40,-1.01,12)
+    writeNote('sigillum',104,-40,1.02,12)
+    writeNote('tria in uno',0,112,-.04,12)
+    pen.beginPath()
+    pen.moveTo(-30,-29)
+    pen.quadraticCurveTo(-8,-27,0,-4)
+    pen.quadraticCurveTo(9,-26,30,-29)
+    stroke(gold+'b9',1.35)
+
+    for (const [i,[x,y,r]] of [[0,-100,60],[-65,42,56],[65,42,56]].entries()) {
+      pen.save()
+      pen.translate(x,y)
+      inkedLoop(r,i,gold,3.45,ink+'ed')
+      inkedLoop(r-5,i+1,accent+'c4',1.05)
+      writeArc(['Spiritus','Vinculum','Materia'][i],r-12,-.1,1.8,10.5,light)
+      around(9,j=>{
+        if (j<2 || j>7) return
+        pen.translate(0,-r+9)
+        path([[0,0],[j%2?1:-1,2+j%3]],gold+'af',.88)
+      })
+      pen.translate(0,4)
+      pen.scale(1.19,1.19)
+      if (i===0) {
+        path([[0,-30],[7,-16],[0,-5],[-7,-16],[0,-30]],light,1.3,gold)
+        path([[0,-9],[0,26]],light,2.8)
+        pen.beginPath()
+        pen.moveTo(-15,-6)
+        pen.bezierCurveTo(-26,9,-8,20,0,10)
+        pen.bezierCurveTo(8,20,26,9,15,-6)
+        stroke(light,2.5)
+      } else if (i===1) {
+        pen.rotate(-.56)
+        pen.beginPath()
+        pen.ellipse(-4,0,9,19,0,0,tau)
+        stroke(light,4)
+        path([[5,4],[23,4]],light,3.15)
+      } else {
+        pen.rotate(-.41)
+        path([[-19,-20],[-7,-19],[-2,-8],[-5,18],[-14,23],[-14,7],[-12,-4],[-19,-20]],light,1.25,gold)
+        path([[1,-17],[11,-20],[17,-8],[14,18],[7,24],[5,4],[1,-17]],light,1.25,gold)
+      }
+      pen.restore()
+    }
+    for (const [i,[x,y]] of [[0,-188],[-161,93],[161,93]].entries()) {
+      pen.save()
+      pen.translate(x,y)
+      manuscriptMark(i,11.5)
+      pen.restore()
+    }
+  }
+
+  function hexagramEye() {
+    const ringWords=['Lux in tenebris','Sub signo lucis','Oculus in medio','Circulus et orbis']
+    const strandWords=['Lux interior','Oculus vigili','Per lumen','In gyro','Orbis mundi','Signum solis']
+    circle(264,gold,2.1)
+    scriptBand(230,256,ringWords,16)
+    circle(220,gold,1.5)
+    scriptBand(190,213,['Sol et Luna','Ordo siderum','Vigilat oculus','Per umbram'],12)
+    for (const turn of [0,Math.PI]) {
+      polygon(3,183,ink,13,turn)
+      polygon(3,183,gold,10.5,turn)
+      polygon(3,183,ink,8,turn)
+      around(3,i=>{
+        pen.rotate(turn+tau/6)
+        pen.translate(0,-91.5)
+        pen.rotate(i===2?Math.PI:0)
+        writeNote(strandWords[i+(turn?3:0)],0,0,0,10)
+      })
+    }
+    circle(73,gold+'b2',1.05)
+    around(36,i=>{
+      const start=i%3===0?53:58
+      path([[0,-start],[0,-67]],i%3===0?light:gold+'b8',i%3===0?1.5:.85)
+    })
+    pen.beginPath()
+    pen.moveTo(-47,0)
+    pen.bezierCurveTo(-21,-27,21,-27,47,0)
+    pen.bezierCurveTo(20,24,-20,24,-47,0)
+    pen.closePath()
+    pen.fillStyle=ink
+    pen.fill()
+    stroke(light,2.2)
+    disk(14,glow+'56',gold,1.55)
+    circle(10,accent,1.0)
+    disk(6,ink,light,1.05)
+    pen.save()
+    pen.translate(-3,-4)
+    disk(2,light,light,.6)
+    pen.restore()
+  }
+
+  // Outer frames.
+  function battlements() {
+    circle(266,gold)
+    around(24,i=>{
+      const y=i%2?-282:-298
+      path([[-36,-273],[-24,-273],[-19,y],[19,y],[24,-273],[36,-273]],gold,2,glow+'55')
+      if(i%2===0) gem(-283,8,11,light,ink)
+    })
+  }
+
+  function gates() {
+    circle(276,accent)
+    circle(282,gold)
+    around(6,()=>{
+      path([[-100,-256],[-46,-279],[-23,-299],[23,-299],[46,-279],[100,-256]],gold,2,ink)
+      path([[-28,-279],[0,-296],[28,-279],[0,-268],[-28,-279]],accent,1.5,glow+'88')
+      flare(pen,0,-282,11)
+      pen.rotate(tau/12)
+      gem(-279,30,5,light,gold)
+    })
+  }
+
+  function meridian() {
+    circle(298,gold,2)
+    circle(266,gold)
+    around(4,()=>{
+      pen.beginPath()
+      pen.ellipse(0,0,295,267,0,0,tau)
+      stroke(accent,1.6)
+      pen.rotate(tau/8)
+      pen.translate(0,-280)
+      planet(12,true)
+    })
+  }
+
+  // Distinct silhouettes at the rim.
+  function eyes() {
+    around(5,()=>{
+      pen.translate(0,-290)
+      disk(38,ink,gold,2)
+      polygon(4,49,accent)
+      path([[-47,0],[0,-26],[47,0],[0,26],[-47,0]],light,2,ink)
+      planet(16)
+      gem(0,4,14,gold,ink)
+    })
+  }
+
+  function halos() {
+    around(6,()=>{
+      pen.translate(0,-300)
+      disk(37,ink,accent,2)
+      circle(31,gold)
+      around(6,()=>{
+        pen.translate(0,-12)
+        circle(13,gold,1.5)
+      })
+      planet(7)
+    })
+  }
+
+  function drawHalo() {
+    const halo=pen.createRadialGradient(0,0,132,0,0,320)
+    halo.addColorStop(0,glow+'80')
+    halo.addColorStop(.6,ink+'a6')
+    halo.addColorStop(1,glow+'00')
+    pen.fillStyle=halo
+    pen.fillRect(-320,-320,640,640)
+  }
+
+  const artwork = {
+    compass:[
+      [1,compass,'羅盤尖芒','八方長短交錯的羅盤尖角與亮鑽。'],
+      [2,triad,'三角衛星徽章','雙三角外架與三枚小法陣。'],
+      [3,armillary,'渾天儀衛星','外弧、行星與帶軌道的徽章。'],
+      [4,lunarCrown,'月冠','四枚月相圓盤與四個尖角交錯。'],
+      [6,eyes,'五眼環','五枚菱框眼形符號與發光圓核。'],
+      [8,halos,'六枚花形徽章','圓形外框內疊六瓣小圓。']
+    ],
+    outline:[
+      [1,outline,'同心刻度環','多道同心圓、密刻度與八枚菱形。'],
+      [2,clockwork,'鐘錶刻度','三道圓框、長短刻度與菱形刻點。'],
+      [3,eclipses,'雙食弧','兩道偏心弧形色塊與月牙。'],
+      [5,battlements,'城垛環','高低交錯的方齒和菱形飾件。'],
+      [7,gates,'六道門框','六組門形框與側邊菱飾。'],
+      [9,meridian,'子午軌道框','多個交疊橢圓與環之外的小行星。'],
+      [10,runes,'手繪符文','一圈小符號與規律插入的亮鑽。'],
+      [11,phases,'月相帶','月牙、圓月與橫菱形交替。'],
+      [12,clock,'羅馬數字鐘面','Ⅰ～Ⅻ、長短刻度和窄菱形。'],
+      [13,orbits,'交錯行星軌道','三道橢圓繞著不同大小的行星。'],
+      [14,constellations,'星座折線','八段連星折線與節點星芒。']
+    ],
+    runes:[
+      [10,lunarSunburst,'日月直芒環','手寫環文、四方印記與月相徽章，內圈以新月包住直線日芒。'],
+      [11,lunarFlame,'日月焰芒環','手寫環文、四方印記與月相徽章，內圈以尖芒與曲焰放射。'],
+      [12,triangleInstrument,'三角儀盤','外圈與六分儀盤有手寫字帶，三組扇形刻線各有短句。'],
+      [13,radiantIndex,'星曜刻度環','由紅框內側重繪。四方指針、手繪星符與細密放射線包住中央叉形符號。'],
+      [14,lunarHeptagram,'月相七芒星','外圈排有月相與盧恩刻記，內部是交織的七芒星與細星線。'],
+      [15,runicTriquetra,'盧恩三葉結','交織的三葉帶刻有盧恩符紋，其中點綴月牙與五芒星。'],
+      [16,triangleThreeSeals,'三角三印','三角尖端與外圓交接。內部三枚大圓印，周圍補有手寫環文與短註。'],
+      [17,hexagramEye,'六芒眼陣','雙三角刻有手寫符句，外有同心環文，中央以細芒圍繞眼紋。']
+    ],
+    lattice:[
+      [1,lattice,'三重三角網','多組旋轉三角線與內圈刻點。'],
+      [2,squares,'交疊方印','多個錯角方框，外加八方菱形。'],
+      [3,hexagram,'六芒星','正倒三角、六角外架與六枚亮鑽。'],
+      [11,twinDials,'雙星盤','參考圖第 1 排第 1 款。外圈環繞手寫短句，大小盤刻有硫磺、鹽、四元素與金屬符紋。'],
+      [12,wovenHexagram,'雙框六芒星','參考圖第 1 排第 2 款。六角線架與薄雙圓包住六芒星。'],
+      [13,concentricDiamond,'同心菱陣','參考圖第 1 排第 4 款。交疊方框包住三重內圈。'],
+      [14,orbitDiamond,'星軌方印','參考圖第 2 排第 1 款。刻度、交疊方框與偏斜星軌。'],
+      [15,inscribedHexagram,'刻環六芒星','參考圖第 2 排第 2 款。細刻度環與雙內圓圍住六芒星。'],
+      [17,threeOrbits,'交疊三圓','參考圖第 4 排第 2 款。盧恩字環包住三個互疊圓與小同心圓。'],
+      [18,hexagonFrame,'六角方印','參考圖第 4 排第 3 款。雙六邊框包住交疊方形與菱形。'],
+      [19,layeredDiamond,'疊線菱印','參考圖第 6 排第 2 款。雙菱形外框套住內部方印。'],
+      [20,engravedDiamond,'細刻菱環','參考圖第 7 排第 3 款。細圓刻度環包住單道菱形。'],
+      [22,engravedOctagram,'刻紋八角印','參考圖第 8 排第 2 款。寬刻度環包住互疊方框。']
+    ]
+  }
+  const variants = Object.fromEntries(Object.entries(artwork).map(([key,items])=>[
+    key,items.map(([,draw])=>draw)
+  ]))
+  const catalog = {
+    layers:Object.fromEntries(Object.entries(artwork).map(([key,items])=>[
+      key,items.map(([number,,name,description])=>({number,name,description}))
+    ])),
+    palettes:paletteEntries
+  }
+  // Align the selected artwork to the visible rims of their layer references.
+  const artworkScales = new Map([
+    [runes,296/256],[phases,296/260],[clock,296/260],[orbits,296/276],[constellations,296/260],
+    [lunarHeptagram,265/220],[runicTriquetra,265/225.5]
+  ])
+  function pick(options,previous) {
+    const choices=options.filter(option=>option!==previous)
+    return choices[Math.floor(Math.random()*choices.length)]
+  }
+  function createArtwork(resolution) {
+    const canvas=document.createElement('canvas')
+    canvas.width=canvas.height=resolution
+    return canvas
+  }
+
+  function paint(canvas,key,draw,resolution) {
+    pen=canvas.getContext('2d')
+    pen.save()
+    pen.clearRect(0,0,canvas.width,canvas.height)
+    pen.setTransform(resolution/700,0,0,resolution/700,resolution/2,resolution/2)
+    pen.lineJoin='round'
+    const scale=artworkScales.get(draw)
+    if (scale) pen.scale(scale,scale)
+    strokeScale=key==='lattice'||draw===lunarHeptagram||draw===runicTriquetra?2:1
+    draw()
+    pen.restore()
+  }
+
+  function preview(key,index,palette) {
+    const resolution=700
+    const canvas=createArtwork(resolution)
+    ;[gold,accent,glow]=palettes[palette]
+    paint(canvas,key,key==='halo'?drawHalo:variants[key][index],resolution)
+    return canvas
+  }
+
+  function redraw(activeLayers,art,usedPalettes,resolution) {
+    const {layers,last} = art
+    const palette=pick(palettes.filter(option=>!usedPalettes.has(option)),art.palette)
+    art.palette=palette
+    usedPalettes.add(palette)
+    ;[gold,accent,glow]=palette
+    for (const {key} of activeLayers) {
+      layers[key] ??= createArtwork(resolution)
+      const draw=key==='halo'?drawHalo:pick(variants[key],last[key])
+      if (key!=='halo') last[key]=draw
+      paint(layers[key],key,draw,resolution)
+    }
+    return glow
+  }
+  return {redraw,flare,preview,catalog}
+})()
+
+;
+'use strict'
+
+const pointLayout = (() => {
+  const stage = document.getElementById('stage')
+  const field = document.querySelector('main')
+  const header = field.querySelector('header')
+  const footer = field.querySelector('footer')
+  const listeners = new Set()
+  let measurement = null
+  let lastPoints = null
+  let layout
+
+  function measure() {
+    const bounds = stage.getBoundingClientRect()
+    const playfield = field.getBoundingClientRect()
+    const center = {x:bounds.left+bounds.width/2,y:bounds.top+bounds.height/2}
+    const top = Math.min(center.y,header.getBoundingClientRect().bottom+8)
+    const bottom = Math.max(center.y,footer.getBoundingClientRect().top-8)
+    const size = Math.min(bounds.width*.42,playfield.width*.28,(bottom-top)*.31)
+    const margin = size*.56
+    const area = {
+      left:playfield.left+margin,top,
+      width:Math.max(1,playfield.width-2*margin),height:Math.max(1,bottom-top)
+    }
+    return {bounds,center,area,size,margin,insetHeight:Math.max(1,bottom-top-2*margin)}
+  }
+
+  function read() {
+    const {points} = gameSettings.current
+    if (!measurement) measurement = measure()
+    if (points!==lastPoints) {
+      const {bounds,center,area,size,margin,insetHeight} = measurement
+      // Existing points can still use the original inset vertical area.
+      const positions = points.map((point,index)=>index===0 ? center : {
+        x:area.left+point.x*area.width,
+        y:point.fullHeight ? area.top+point.y*area.height : area.top+margin+point.y*insetHeight
+      })
+      layout = {bounds,area,positions,size}
+      lastPoints = points
+    }
+    return layout
+  }
+
+  function positionAt(screenX,screenY) {
+    const {area} = read()
+    const fraction = (value,start,length) => Math.max(0,Math.min(1,(value-start)/length))
+    return {x:fraction(screenX,area.left,area.width),y:fraction(screenY,area.top,area.height),fullHeight:true}
+  }
+
+  function invalidate() {
+    measurement = null
+    lastPoints = null
+    for (const listener of listeners) listener()
+  }
+
+  const observer = new ResizeObserver(invalidate)
+  for (const element of [stage,field,header,footer]) observer.observe(element)
+  window.addEventListener('resize',invalidate)
+  window.addEventListener('scroll',invalidate,{passive:true})
+
+  return {
+    read,positionAt,invalidate,
+    onChange(listener) { listeners.add(listener) }
+  }
+})()
+
+;
+'use strict'
+
+function linkWebGLProgram(gl, vertex, fragment) {
+  function compile(type,source) {
+    const shader=gl.createShader(type)
+    gl.shaderSource(shader,source)
+    gl.compileShader(shader)
+    if (gl.getShaderParameter(shader,gl.COMPILE_STATUS)) return shader
+    const message=gl.getShaderInfoLog(shader)
+    gl.deleteShader(shader)
+    throw new Error(message)
+  }
+
+  const vs=compile(gl.VERTEX_SHADER,vertex)
+  let fs
+  try {
+    fs=compile(gl.FRAGMENT_SHADER,fragment)
+    const program=gl.createProgram()
+    gl.attachShader(program,vs)
+    gl.attachShader(program,fs)
+    gl.linkProgram(program)
+    if (gl.getProgramParameter(program,gl.LINK_STATUS)) return program
+    const message=gl.getProgramInfoLog(program)
+    gl.deleteProgram(program)
+    throw new Error(message)
+  } finally {
+    gl.deleteShader(vs)
+    if (fs) gl.deleteShader(fs)
+  }
+}
+
+;
+'use strict'
+
+const novaShaderHeader = `#version 300 es
+  precision highp float;
+`
+const novaScreenQuad = `
+  const vec2 corners[6] = vec2[6](vec2(0,0),vec2(1,0),vec2(0,1),vec2(0,1),vec2(1,0),vec2(1,1));
+  uniform vec2 uViewport, uCenter;
+
+  void place(vec2 point) {
+    vec2 clip = (uCenter + point) / uViewport * 2.0 - 1.0;
+    gl_Position = vec4(clip.x, -clip.y, 0.0, 1.0);
+  }
+`
+
+const novaFlashVertex = novaShaderHeader + novaScreenQuad + `
+  uniform vec2 uRadius;
+  uniform float uDiameter;
+  out vec2 vLocal;
+
+  void main() {
+    vec2 extent = vec2(uRadius.x * 1.45 + 12.0, max(uDiameter * 0.27, uRadius.y + 12.0));
+    vLocal = (corners[gl_VertexID] * 2.0 - 1.0) * extent;
+    place(vLocal);
+  }
+`
+
+const novaFlashFragment = novaShaderHeader + `
+  uniform vec2 uRadius;
+  uniform float uDiameter, uFade;
+  uniform vec3 uColor, uHot;
+  in vec2 vLocal;
+  out vec4 outColor;
+
+  vec4 light(vec2 point, vec2 radius, vec3 color, float intensity) {
+    float d = length(point / radius);
+    float falloff = d < 0.42 ? mix(1.0, 0.5333, d / 0.42) : 0.5333 * max(0.0, (1.0 - d) / 0.58);
+    return vec4(color, 1.0) * (falloff * intensity);
+  }
+
+  vec4 shock(vec2 radius, vec3 color, float stroke) {
+    vec2 point = vLocal / radius;
+    float d = length(point);
+    // Convert the ellipse's radial error into an approximate distance in CSS pixels.
+    float gap = abs(d - 1.0) / max(length(point / radius) / max(d, 0.001), 0.0001);
+    float line = 1.0 - smoothstep(stroke * 0.5 - 0.45, stroke * 0.5 + 0.45, gap);
+    float halo = exp(-0.5 * pow(gap / 3.5, 2.0)) * 0.22;
+    return vec4(color, 1.0) * line + vec4(uColor, 1.0) * halo;
+  }
+
+  void main() {
+    float r = uRadius.x;
+    vec4 flash = light(vLocal, vec2(r,uDiameter * 0.27), uColor, 0.78)
+      + light(vLocal, vec2(r * 1.3,uDiameter * 0.085), uColor, 1.0)
+      + light(vLocal, vec2(r * 1.25,uDiameter * 0.018), uHot, 1.0)
+      + light(vLocal, vec2(r * 1.45,2.5), vec3(1.0), 1.0);
+    vec2 jet = vec2(abs(vLocal.x) - r * 0.58, vLocal.y);
+    flash += light(jet, vec2(r * 0.45,uDiameter * 0.09), uColor, 1.0)
+      + light(jet, vec2(r * 0.23,uDiameter * 0.017), vec3(1.0), 1.0);
+    outColor = (flash + shock(uRadius,uHot,1.8) + shock(uRadius * 0.8,uColor,1.0)) * uFade;
+  }
+`
+
+const novaParticleVertex = novaShaderHeader + novaScreenQuad + `
+  layout(location = 0) in vec4 aMotion; // x, y, size and lifetime
+  layout(location = 1) in vec4 aStyle; // delay, spin, hot tint and star
+  uniform vec2 uSpread;
+  uniform float uProgress, uPower;
+  uniform bool uTail;
+  out vec2 vLocal;
+  flat out vec4 vStyle;
+
+  void main() {
+    float age = (uProgress - aStyle.x) / aMotion.w;
+    if (age <= 0.0 || age >= 1.0) {
+      gl_Position = vec4(2,2,0,1);
+      return;
+    }
+    float remaining = 1.0 - age;
+    float size = aMotion.z;
+    vec2 head = aMotion.xy * uSpread * (1.0 - remaining * remaining * remaining);
+    float alpha = uPower * (1.0 - age * age) * (0.8 + 0.2 * cos(age * 16.0 + aStyle.y));
+    vStyle = vec4(size,alpha,aStyle.zw);
+    if (uTail) {
+      vec2 tip = -head * remaining * remaining * (0.04 + size * 0.067);
+      vLocal = gl_VertexID == 0 ? tip : vec2(0, gl_VertexID == 1 ? -size : size);
+    } else {
+      float halfWidth = aStyle.w > 0.0 ? size * 4.0 + 7.0 : size + 1.0;
+      vLocal = (corners[gl_VertexID] * 2.0 - 1.0) * halfWidth;
+    }
+    place(head + vLocal);
+  }
+`
+
+const novaParticleFragment = novaShaderHeader + `
+  uniform vec3 uColor, uHot;
+  uniform bool uTail;
+  in vec2 vLocal;
+  flat in vec4 vStyle;
+  out vec4 outColor;
+
+  void main() {
+    float size = vStyle.x;
+    float alpha = vStyle.y;
+    if (uTail) {
+      outColor = vec4(mix(uColor,uHot,vStyle.z),1.0) * alpha;
+      return;
+    }
+    float d = length(vLocal);
+    vec4 light = vec4(uHot,1.0) * (1.0 - smoothstep(size - 0.5,size + 0.5,d));
+    if (vStyle.w > 0.0) {
+      float r = size * 4.0;
+      vec2 q = abs(vLocal) / r;
+      float delta = q.x - q.y;
+      // Match the four quadratic curves of the Canvas flare's silhouette.
+      float edge = max(max(q.x,q.y) - 1.0, q.x + q.y - (0.56 + 0.44 * delta * delta));
+      float star = 1.0 - smoothstep(-0.6 / r,0.6 / r,edge);
+      float glow = exp(-2.2 * pow(d / (r + 2.0),2.0)) * 0.23;
+      light += vec4(1.0,0.96,0.82,1.0) * star + vec4(1.0,0.75,0.44,1.0) * glow;
+    }
+    outColor = light * alpha;
+  }
+`
+
+function createNovaShader(canvas) {
+  const gl=canvas.getContext('webgl2',{alpha:true,antialias:false,depth:false,stencil:false})
+  if (!gl) return null
+
+  let flash, particles
+  try {
+    flash=linkWebGLProgram(gl,novaFlashVertex,novaFlashFragment)
+    particles=linkWebGLProgram(gl,novaParticleVertex,novaParticleFragment)
+  } catch (error) {
+    if (flash) gl.deleteProgram(flash)
+    console.warn('Using Canvas 2D for NOVA.',error)
+    return null
+  }
+
+  function uniformLocations(program,names) {
+    return Object.fromEntries(names.map(name=>[name,gl.getUniformLocation(program,'u'+name)]))
+  }
+  function rgb(hex) {
+    const value=Number.parseInt(hex.slice(1),16)
+    return [value>>16,(value>>8)&255,value&255].map(channel=>channel/255)
+  }
+
+  const flashFields=uniformLocations(flash,['Viewport','Center','Radius','Diameter','Fade','Color','Hot'])
+  const particleFields=uniformLocations(particles,['Viewport','Center','Spread','Progress','Power','Color','Hot','Tail'])
+  const gold=rgb('#ffd374'), silver=rgb('#e4edff')
+  const instances=gl.createVertexArray()
+  const buffer=gl.createBuffer()
+  gl.bindVertexArray(instances)
+  gl.bindBuffer(gl.ARRAY_BUFFER,buffer)
+  for (let i=0;i<2;i++) {
+    gl.enableVertexAttribArray(i)
+    gl.vertexAttribPointer(i,4,gl.FLOAT,false,32,i*16)
+    gl.vertexAttribDivisor(i,1)
+  }
+  gl.bindVertexArray(null)
+  gl.clearColor(0,0,0,0)
+  gl.enable(gl.BLEND)
+  gl.blendFunc(gl.ONE,gl.ONE)
+
+  let lastNova, lastColor, tint
+  function upload(nova) {
+    const data=new Float32Array(nova.particles.length*8)
+    nova.particles.forEach(({x,y,size,life,lag,spin},i)=>{
+      data.set([x,y,size,life,lag,spin,i%3===0?1:0,i%13===0?1:0],i*8)
+    })
+    gl.bindBuffer(gl.ARRAY_BUFFER,buffer)
+    gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW)
+    lastNova=nova
+  }
+
+  return (nova,progress,{bounds,width,height,color,win,reduced})=>{
+    if (gl.isContextLost()) return false
+    const ratio=Math.min(devicePixelRatio,2)
+    const pixelsWide=Math.round(width*ratio), pixelsHigh=Math.round(height*ratio)
+    if (canvas.width!==pixelsWide || canvas.height!==pixelsHigh) {
+      canvas.width=pixelsWide
+      canvas.height=pixelsHigh
+      gl.viewport(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight)
+    }
+    if (lastNova!==nova) upload(nova)
+    if (lastColor!==color) {
+      tint=rgb(color)
+      lastColor=color
+    }
+    const span=Math.min(width*.61,bounds.width*1.85)
+    const diameter=bounds.height
+    const centerX=bounds.left+bounds.width/2, centerY=bounds.top+diameter/2
+    const power=reduced?.7:1
+    const wave=1-(1-progress)**4
+    const hot=win?gold:silver
+    gl.clear(gl.COLOR_BUFFER_BIT)
+    if (!span || !diameter) return true
+
+    gl.useProgram(flash)
+    gl.uniform2f(flashFields.Viewport,width,height)
+    gl.uniform2f(flashFields.Center,centerX,centerY)
+    gl.uniform2f(flashFields.Radius,span*(.25+wave),diameter*(.03+.13*wave))
+    gl.uniform1f(flashFields.Diameter,diameter)
+    gl.uniform1f(flashFields.Fade,power*(1-progress)**2)
+    gl.uniform3fv(flashFields.Color,tint)
+    gl.uniform3fv(flashFields.Hot,hot)
+    gl.drawArrays(gl.TRIANGLES,0,6)
+
+    const count=nova.particles.length
+    if (count>0) {
+      gl.useProgram(particles)
+      gl.bindVertexArray(instances)
+      gl.uniform2f(particleFields.Viewport,width,height)
+      gl.uniform2f(particleFields.Center,centerX,centerY)
+      gl.uniform2f(particleFields.Spread,span,diameter*.65)
+      gl.uniform1f(particleFields.Progress,progress)
+      gl.uniform1f(particleFields.Power,power)
+      gl.uniform3fv(particleFields.Color,tint)
+      gl.uniform3fv(particleFields.Hot,hot)
+      gl.uniform1i(particleFields.Tail,1)
+      gl.drawArraysInstanced(gl.TRIANGLES,0,3,count)
+      gl.uniform1i(particleFields.Tail,0)
+      gl.drawArraysInstanced(gl.TRIANGLES,0,6,count)
+      gl.bindVertexArray(null)
+    }
+    return true
+  }
+}
+
+;
+'use strict'
+
+const novaEffect = (() => {
+  const tau = 2*Math.PI
+  const {flare} = sigils
+  const canvas = document.getElementById('nova-effects')
+  let shader
+  canvas.addEventListener('webglcontextlost',()=>{
+    shader=null
+    canvas.hidden=true
   })
+
+  function prepare({delay,life,count,speed},castStart) {
+    const duration = Math.round(life*1000)
+    if (!duration) return null
+    const start = castStart+Math.round(delay*1000)
+    const particles = Array.from({length:count},(_,i)=>{
+      const angle = (Math.random()-.5)*(i%4<2?1.1:2.6)
+      const reach = (.42+Math.random()*.8)*speed
+      return {
+        x:(i%2?1:-1)*reach*Math.cos(angle),y:reach*Math.sin(angle),
+        size:.55+Math.random()**3*2.2,life:.55+Math.random()*.45,
+        lag:Math.random()*.09,spin:Math.random()*tau
+      }
+    })
+    return {start,duration,end:start+duration,particles}
+  }
+
+  function drawCanvas(space,nova,p,{bounds,width,color,win,reduced}) {
+    // Screen space lets the jets travel beyond the square seal.
+    const span = Math.min(width*.61,bounds.width*1.85)
+    const diameter = bounds.height
+    const power = reduced ? .7 : 1
+    const wave = 1-(1-p)**4
+    const fade = power*(1-p)**2
+    const hot = win?'#ffd374':'#e4edff'
+    space.save()
+    space.translate(bounds.left+bounds.width/2,bounds.top+diameter/2)
+    space.globalCompositeOperation='lighter'
+
+    function light(rx,ry,tint,alpha) {
+      space.save()
+      space.scale(rx,ry)
+      const g=space.createRadialGradient(0,0,0,0,0,1)
+      g.addColorStop(0,tint)
+      g.addColorStop(.42,tint+'88')
+      g.addColorStop(1,tint+'00')
+      space.globalAlpha=alpha
+      space.fillStyle=g
+      space.fillRect(-1,-1,2,2)
+      space.restore()
+    }
+
+    const radius=span*(.25+wave)
+    light(radius,diameter*.27,color,fade*.78)
+    light(radius*1.3,diameter*.085,color,fade)
+    light(radius*1.25,diameter*.018,hot,fade)
+    light(radius*1.45,2.5,'#ffffff',fade)
+    for (const side of [-1,1]) {
+      space.save()
+      space.translate(side*radius*.58,0)
+      light(radius*.45,diameter*.09,color,fade)
+      light(radius*.23,diameter*.017,'#ffffff',fade)
+      space.restore()
+    }
+    // An expanding, edge-on shock front with a second, thinner wake.
+    space.shadowColor=color
+    space.shadowBlur=12
+    for (const k of [1,.8]) {
+      space.beginPath()
+      space.ellipse(0,0,radius*k,diameter*(.03+.13*wave)*k,0,0,tau)
+      space.strokeStyle=k===1?hot:color
+      space.lineWidth=k===1?1.8:1
+      space.globalAlpha=fade
+      space.stroke()
+    }
+    space.shadowBlur=0
+    for (const [i,s] of nova.particles.entries()) {
+      const age=(p-s.lag)/s.life
+      if (age<=0 || age>=1) continue
+      const travel=1-(1-age)**3
+      const x=s.x*span*travel
+      const y=s.y*diameter*.65*travel
+      const tail=(1-age)**2*(.04+s.size*.067)
+      space.globalAlpha=power*(1-age**2)*(.8+.2*Math.cos(age*16+s.spin))
+      space.fillStyle=i%3?color:hot
+      space.beginPath()
+      space.moveTo(x*(1-tail),y*(1-tail))
+      space.lineTo(x,y-s.size)
+      space.lineTo(x,y+s.size)
+      space.fill()
+      space.fillStyle=hot
+      space.beginPath()
+      space.arc(x,y,s.size,0,tau)
+      space.fill()
+      if (i%13===0) flare(space,x,y,s.size*4)
+    }
+    space.restore()
+  }
+
+  return {
+    prepare,
+    draw(space,nova,progress,view) {
+      if (shader===undefined) shader=createNovaShader(canvas)
+      if (shader?.(nova,progress,view)) {
+        if (canvas.hidden) canvas.hidden=false
+        return
+      }
+      if (!canvas.hidden) canvas.hidden=true
+      drawCanvas(space,nova,progress,view)
+    },
+    clear() {
+      if (!canvas.hidden) canvas.hidden=true
+    }
+  }
+})()
+
+;
+'use strict'
+
+const orbFlameFragment = `
+  precision highp float;
+
+  uniform sampler2D uNoise;
+  uniform vec2 uResolution, uSize;
+  uniform vec3 uBody;
+  uniform float uRadius, uStretch, uPhase, uFrequency, uStrength;
+  uniform vec4 uTongues[4];
+  uniform float uHooks[4];
+
+  float noise(vec2 p) {
+    vec2 t = fract(p);
+    vec2 texel = floor(p) + t * t * (3.0 - 2.0 * t) + 0.5;
+    return texture2D(uNoise, texel / 64.0).r * 2.0 - 1.0;
+  }
+
+  float tongueHeat(vec2 point) {
+    float heat = -1.0;
+    for (int i = 0; i < 4; i++) {
+      vec4 tongue = uTongues[i];
+      float height = point.y - tongue.y;
+      float t = height / tongue.z;
+      if (t > 0.0 && t < 1.0) {
+        float center = tongue.x + uHooks[i] * t * t + 0.12 * sin(t * 4.712389);
+        float width = tongue.w * pow(1.0 - t, 1.18);
+        heat = max(heat, min((width - abs(point.x - center)) * 2.4, height * 1.8));
+      }
+    }
+    return heat;
+  }
+
+  void main() {
+    vec2 local = (gl_FragCoord.xy / uResolution - vec2(0.5, 0.2)) * uSize / uRadius;
+    float distance = length(local);
+    if (distance < 0.77) discard;
+    float radial = 1.0 + (distance - 1.0) / uStretch;
+    vec2 point = local * (radial / distance);
+    if (radial <= 0.0 || point.y < -1.47 || point.y > 3.75 || abs(point.x) > 2.04) discard;
+
+    // Advect the noise upward while warping the same field in both directions.
+    float amplitude = mix(0.09, 0.65, smoothstep(0.25, 2.15, point.y)) * uStrength;
+    vec2 grain = point * uFrequency;
+    float time = uPhase * uFrequency;
+    float flow = time * 1.9;
+    float bend = noise(vec2(grain.x * 0.69 + 7.0 + time * 0.61, grain.y * 1.41 - flow));
+    float sideways = point.x + amplitude * (bend + 0.54 * noise(vec2(grain.x * 2.1 + 17.0 - time * 0.78, grain.y * 2.34 - flow * 1.73)));
+    float lifted = point.y + amplitude * 0.85 * noise(vec2(sideways * uFrequency * 1.86 + 42.0, grain.y * 1.59 - flow * 1.12));
+    vec2 texturePoint = vec2(sideways, lifted) * uFrequency;
+    float broad = noise(texturePoint * vec2(1.76, 1.34) + vec2(11.0, -flow));
+    float curls = noise(texturePoint * vec2(3.8, 2.43) + vec2(27.0, -flow * 1.82));
+    float wisps = noise(texturePoint * vec2(7.9, 4.65) + vec2(0.0, -flow * 3.21));
+    float pocket = noise(vec2(texturePoint.x * 2.6 + texturePoint.y * 0.57 + 49.0, texturePoint.y * 1.81 - flow * 1.4));
+    float rise = max(0.0, lifted - 0.18);
+    float width = max(0.27, 1.21 - 0.278 * rise);
+    float aboveOrb = smoothstep(-0.16, 0.52, point.y);
+    float boundary = mix((1.21 - radial) * 2.6, (1.0 - abs(sideways) / width) * 0.8, aboveOrb);
+    float contrast = log2(1.0 + uStrength);
+    float variation = 2.0 * uStrength / (1.0 + uStrength);
+    float plume = boundary - rise * 0.21 + contrast * (mix(0.52, 1.0, aboveOrb) * (broad * 0.36 + curls * 0.28 + wisps * 0.10) - 0.44 * smoothstep(0.15, 0.78, pocket));
+    float heat = max(plume, tongueHeat(vec2(sideways, lifted)));
+    float wrap = smoothstep(0.76, 1.07, radial + variation * (broad * 0.17 + curls * 0.07) + point.y * 0.095);
+    float tail = (1.0 - smoothstep(2.36, 3.67, point.y)) * (1.0 - smoothstep(1.58, 2.04, abs(point.x)));
+    float alpha = wrap * tail * smoothstep(-0.014, 0.095, heat);
+    float core = smoothstep(0.22, 0.74, heat + 0.1 * (1.0 - point.y) + contrast * curls * 0.08);
+    vec3 color = mix(uBody * 0.62, uBody, smoothstep(-0.08, 0.44, heat));
+    color = mix(color, mix(uBody, vec3(1.0), 0.72), core);
+    gl_FragColor = vec4(color * alpha, alpha);
+  }
+`
+
+function createOrbFlameShader(canvas, noise, radius) {
+  const gl = canvas.getContext('webgl',{alpha:true,antialias:false,depth:false,stencil:false})
+  if (!gl) return null
+
+  let plume, sparks
+  try {
+    plume=linkWebGLProgram(gl,`
+      attribute vec2 aPosition;
+      void main() { gl_Position = vec4(aPosition, 0.0, 1.0); }
+    `,orbFlameFragment)
+    sparks=linkWebGLProgram(gl,`
+      attribute vec4 aEmber;
+      uniform float uRatio;
+      uniform vec2 uSize;
+      varying mediump float vAlpha;
+      void main() {
+        vec2 position = aEmber.xy / uSize * 2.0 - 1.0;
+        gl_Position = vec4(position.x, -position.y, 0.0, 1.0);
+        gl_PointSize = aEmber.z * 2.0 * uRatio;
+        vAlpha = aEmber.w;
+      }
+    `,`
+      precision mediump float;
+      uniform vec3 uHot;
+      varying mediump float vAlpha;
+      void main() {
+        float distance = length(gl_PointCoord - 0.5) * 2.0;
+        float falloff = distance < 0.28 ? mix(1.0, 0.62, distance / 0.28) : 0.62 * clamp((1.0 - distance) / 0.72, 0.0, 1.0);
+        float alpha = vAlpha * falloff;
+        gl_FragColor = vec4(uHot * alpha, alpha);
+      }
+    `)
+  } catch (error) {
+    console.warn('Using Canvas 2D for the orb flame.',error)
+    return null
+  }
+
+  const ratio=Math.min(devicePixelRatio,2)
+  const width=canvas.width, height=canvas.height
+  canvas.width=Math.round(width*ratio)
+  canvas.height=Math.round(height*ratio)
+  const triangle=gl.createBuffer()
+  gl.bindBuffer(gl.ARRAY_BUFFER,triangle)
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW)
+  const sparkBuffer=gl.createBuffer()
+  const texture=gl.createTexture()
+  gl.bindTexture(gl.TEXTURE_2D,texture)
+  const texels=Uint8Array.from(noise,value=>Math.round((value+1)*127.5))
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.LUMINANCE,64,64,0,gl.LUMINANCE,gl.UNSIGNED_BYTE,texels)
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR)
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR)
+
+  const plumePosition=gl.getAttribLocation(plume,'aPosition')
+  const particlePosition=gl.getAttribLocation(sparks,'aEmber')
+  const uniforms=Object.fromEntries(['Stretch','Phase','Frequency','Strength','Body','Tongues[0]','Hooks[0]'].map(name=>[name,gl.getUniformLocation(plume,'u'+name)]))
+  const heat=gl.getUniformLocation(sparks,'uHot')
+  gl.useProgram(plume)
+  gl.uniform1i(gl.getUniformLocation(plume,'uNoise'),0)
+  gl.uniform2f(gl.getUniformLocation(plume,'uResolution'),gl.drawingBufferWidth,gl.drawingBufferHeight)
+  gl.uniform2f(gl.getUniformLocation(plume,'uSize'),width,height)
+  gl.uniform1f(gl.getUniformLocation(plume,'uRadius'),radius)
+  gl.useProgram(sparks)
+  gl.uniform2f(gl.getUniformLocation(sparks,'uSize'),width,height)
+  gl.uniform1f(gl.getUniformLocation(sparks,'uRatio'),ratio)
+  gl.viewport(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight)
+  gl.clearColor(0,0,0,0)
+  gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA)
+  const tongueData=new Float32Array(16)
+  const hooks=new Float32Array(4)
+  const sparkData=new Float32Array(17*4)
+
+  return ({stretch,phase,frequency,strength,body,hot,tips,embers}) => {
+    if (gl.isContextLost()) return
+    gl.clear(gl.COLOR_BUFFER_BIT)
+    gl.disable(gl.BLEND)
+    gl.useProgram(plume)
+    gl.bindBuffer(gl.ARRAY_BUFFER,triangle)
+    gl.enableVertexAttribArray(plumePosition)
+    gl.vertexAttribPointer(plumePosition,2,gl.FLOAT,false,0,0)
+    gl.uniform1f(uniforms.Stretch,stretch)
+    gl.uniform1f(uniforms.Phase,phase)
+    gl.uniform1f(uniforms.Frequency,frequency)
+    gl.uniform1f(uniforms.Strength,strength)
+    gl.uniform3f(uniforms.Body,body[0]/255,body[1]/255,body[2]/255)
+    tips.forEach(({root,base,reach,width,hook},i)=>{
+      tongueData.set([root,base,reach,width],i*4)
+      hooks[i]=hook
+    })
+    gl.uniform4fv(uniforms['Tongues[0]'],tongueData)
+    gl.uniform1fv(uniforms['Hooks[0]'],hooks)
+    gl.drawArrays(gl.TRIANGLES,0,3)
+    gl.disableVertexAttribArray(plumePosition)
+
+    gl.enable(gl.BLEND)
+    gl.useProgram(sparks)
+    gl.bindBuffer(gl.ARRAY_BUFFER,sparkBuffer)
+    embers.forEach(({x,y,reach,alpha},i)=>sparkData.set([x,y,reach,alpha],i*4))
+    gl.bufferData(gl.ARRAY_BUFFER,sparkData,gl.STREAM_DRAW)
+    gl.enableVertexAttribArray(particlePosition)
+    gl.vertexAttribPointer(particlePosition,4,gl.FLOAT,false,0,0)
+    gl.uniform3f(heat,hot[0]/255,hot[1]/255,hot[2]/255)
+    gl.drawArrays(gl.POINTS,0,embers.length)
+    gl.disableVertexAttribArray(particlePosition)
+  }
+}
+
+;
+'use strict'
+
+const orbFlame = (() => {
+  const fallback = document.getElementById('orb-flame')
+  let canvas = fallback
+  let context, image
+  const button = document.getElementById('cast')
+  const aura = button.querySelector('.aura')
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)')
+  const centerX = canvas.width/2
+  const centerY = canvas.height*.8
+  const radius = 37.5
+  // Each tongue grows from the plume at its base and tapers into a hooked tip.
+  const tongues = [
+    {x:-.89,base:.34,length:1.31,width:.29,hook:.29},
+    {x:.77,base:.42,length:1.56,width:.31,hook:-.21},
+    {x:-.37,base:1.08,length:1.94,width:.36,hook:.24},
+    {x:.26,base:1.25,length:1.58,width:.29,hook:-.31}
+  ]
+  const noiseSize = 64
+  const noise = Float32Array.from({length:noiseSize**2},()=>Math.random()*2-1)
+  const embers = Array.from({length:17},(_,i)=>({offset:i/17,side:Math.random()*2-1,size:.6+Math.random()*1.3}))
+  const shaderCanvas = fallback.cloneNode()
+  let shader = createOrbFlameShader(shaderCanvas,noise,radius)
+  if (shader) {
+    canvas=shaderCanvas
+    fallback.replaceWith(canvas)
+    canvas.addEventListener('webglcontextlost',()=>{
+      fallback.style.cssText=canvas.style.cssText
+      canvas.replaceWith(fallback)
+      canvas=fallback
+      shader=null
+      refresh()
+    },{once:true})
+  }
+  let samples = []
+  let sampleScale = -1
+  let auraColor = ''
+  let palette
+  let phase = 0
+  let previousAge = 0
+  let revealAge = 0
+  let finishFade = null
+
+  const mix = (a,b,t) => a+(b-a)*t
+  function smooth(min,max,value) {
+    const t=Math.max(0,Math.min(1,(value-min)/(max-min)))
+    return t*t*(3-2*t)
+  }
+
+  function sample(x,y) {
+    const left=Math.floor(x), bottom=Math.floor(y)
+    const mask=noiseSize-1
+    const a=left&mask, b=(left+1)&mask
+    const low=(bottom&mask)*noiseSize, high=((bottom+1)&mask)*noiseSize
+    const u=smooth(0,1,x-left), v=smooth(0,1,y-bottom)
+    return mix(mix(noise[low+a],noise[low+b],u),mix(noise[high+a],noise[high+b],u),v)
+  }
+
+  function measure(stretch) {
+    sampleScale=stretch
+    samples=[]
+    image.data.fill(0)
+    for (let row=0;row<canvas.height;row++) {
+      for (let col=0;col<canvas.width;col++) {
+        const dx=(col+.5-centerX)/radius
+        const dy=(centerY-row-.5)/radius
+        const distance=Math.hypot(dx,dy)
+        if (distance<.77) continue
+        // Resize the fire around the orb's surface so its roots stay on the rim.
+        const mapped=(1+(distance-1)/stretch)/distance
+        const x=dx*mapped, y=dy*mapped
+        if (mapped<=0 || y< -1.47 || y>3.75 || Math.abs(x)>2.04) continue
+        const warp=mix(.09,.65,smooth(.25,2.15,y))
+        const tail=(1-smooth(2.36,3.67,y))*(1-smooth(1.58,2.04,Math.abs(x)))
+        samples.push({index:4*(row*canvas.width+col),x,y,radial:distance*mapped,warp,tail})
+      }
+    }
+  }
+
+  function emberPositions(stretch,turbulence) {
+    return embers.map(({offset,side,size})=>{
+      const rise=(phase*.46+offset)%1
+      const drift=sample(side*13,phase*.65+offset*4)
+      const x=centerX+radius*stretch*(side*(.63+.64*rise)+drift*.24*turbulence)
+      const y=centerY-radius*(1+stretch*(.11+2.6*rise))
+      const alpha=Math.sin(Math.PI*rise)**1.3*(.46+size*.23)
+      const reach=size*stretch*2.8
+      return {x,y,reach,alpha}
+    })
+  }
+
+  function drawEmbers(particles,hot) {
+    const color=hot.join(' ')
+    for (const {x,y,reach,alpha} of particles) {
+      const glow=context.createRadialGradient(x,y,0,x,y,reach)
+      glow.addColorStop(0,`rgb(${color} / ${alpha})`)
+      glow.addColorStop(.28,`rgb(${color} / ${alpha*.62})`)
+      glow.addColorStop(1,`rgb(${color} / 0)`)
+      context.fillStyle=glow
+      context.fillRect(x-reach,y-reach,reach*2,reach*2)
+    }
+  }
+
+  function isActive() {
+    return button.classList.contains('casting') || finishFade!==null
+  }
+
+  function tongueHeat(x,y,tips) {
+    let heat=-1
+    for (const {root,base,reach,width,hook} of tips) {
+      const t=(y-base)/reach
+      if (t<=0 || t>=1) continue
+      const center=root+hook*t*t+.12*Math.sin(t*Math.PI*1.5)
+      const taper=width*(1-t)**1.18
+      heat=Math.max(heat,Math.min((taper-Math.abs(x-center))*2.4,(y-base)*1.8))
+    }
+    return heat
+  }
+
+  function draw(age) {
+    if (!isActive()) return
+    const {flame,resultTiming}=gameSettings.current
+    const {scale,speed,turbulence,noiseScale,opacity,fade,offset}=flame
+    const elapsed=Math.max(0,age-previousAge)
+    previousAge=age
+    const end=Math.max(0,revealAge+offset*1000)
+    const fadeTime=Math.min(end,(fade ?? resultTiming.out)*1000)
+    if (scale===0 || age>=end) {
+      canvas.style.opacity='0'
+      if (finishFade) {
+        finishFade()
+        finishFade=null
+      }
+      return
+    }
+    const progress=fadeTime>0 ? Math.max(0,1-(end-age)/fadeTime) : 0
+    const ignition=reduce.matches ? 1 : Math.min(1,age/180)
+    canvas.style.opacity=String(opacity/100*ignition*(1-progress**2))
+    const color=getComputedStyle(aura).color
+    if (color!==auraColor) {
+      const body=color.match(/[\d.]+/g).slice(0,3).map(Number)
+      palette=[body.map(channel=>channel*.62),body,body.map(channel=>mix(channel,255,.72))]
+      auraColor=color
+      canvas.style.setProperty('--flame-color',color)
+    } else if (speed===0 && elapsed>0) return
+    phase+=elapsed*speed/1000
+    const stretch=scale/100
+    const [edge,body,hot]=palette
+    const frequency=100/noiseScale
+    const strength=turbulence/100
+    const rimVariation=2*(strength/(1+strength))
+    const tips=tongues.map(({x,base,length,width,hook},index)=>({
+      root:x+sample(index*7+4,phase*1.7)*.13*rimVariation,
+      base,reach:length*(1+sample(index*3+18,phase*2.1)*.21*rimVariation),width,
+      hook:hook+sample(index*10+26,phase*1.8)*.23*rimVariation
+    }))
+    const particles=emberPositions(stretch,rimVariation)
+    if (shader) {
+      shader({stretch,phase,frequency,strength,body,hot,tips,embers:particles})
+      return
+    }
+
+    context ??= canvas.getContext('2d')
+    if (!context) return
+    image ??= context.createImageData(canvas.width,canvas.height)
+    if (stretch!==sampleScale) measure(stretch)
+    const noiseTime=phase*frequency
+    const flow=noiseTime*1.9
+    const contrast=Math.log2(1+strength)
+    for (const {index,x,y,radial,warp,tail} of samples) {
+      const amplitude=warp*strength
+      // Warp the flame in both directions before sampling its rising texture.
+      const noiseX=x*frequency, noiseY=y*frequency
+      const bend=sample(noiseX*.69+7+noiseTime*.61,noiseY*1.41-flow)
+      const sideways=x+amplitude*(bend+sample(noiseX*2.1+17-noiseTime*.78,noiseY*2.34-flow*1.73)*.54)
+      const textureX=sideways*frequency
+      const lifted=y+amplitude*.85*sample(textureX*1.86+42,noiseY*1.59-flow*1.12)
+      const textureY=lifted*frequency
+      const rise=Math.max(0,lifted-.18)
+      const broad=sample(textureX*1.76+11,textureY*1.34-flow)
+      const curls=sample(textureX*3.8+27,textureY*2.43-flow*1.82)
+      const wisps=sample(textureX*7.9,textureY*4.65-flow*3.21)
+      const width=Math.max(.27,1.21-.278*rise)
+      const aboveOrb=smooth(-.16,.52,y)
+      const boundary=mix((1.21-radial)*2.6,(1-Math.abs(sideways)/width)*.8,aboveOrb)
+      const texture=mix(.52,1,aboveOrb)
+      const pocket=sample(textureX*2.6+textureY*.57+49,textureY*1.81-flow*1.4)
+      const plume=boundary-rise*.21+contrast*(texture*(broad*.36+curls*.28+wisps*.10)-.44*smooth(.15,.78,pocket))
+      const heat=Math.max(plume,tongueHeat(sideways,lifted,tips))
+      // Dark pockets cut through the fire while leaving the face of the orb clear.
+      const wrap=smooth(.76,1.07,radial+rimVariation*(broad*.17+curls*.07)+y*.095)
+      const alpha=wrap*tail*smooth(-.014,.095,heat)
+      if (alpha<.005) {
+        image.data[index+3]=0
+        continue
+      }
+      const color=smooth(-.08,.44,heat)
+      const core=smooth(.22,.74,heat+.1*(1-y)+contrast*curls*.08)
+      for (let channel=0;channel<3;channel++) image.data[index+channel]=mix(mix(edge[channel],body[channel],color),hot[channel],core)
+      image.data[index+3]=255*alpha
+    }
+    context.putImageData(image,0,0)
+    drawEmbers(particles,hot)
+  }
+
+  function refresh() {
+    canvas.classList.toggle('additive',gameSettings.current.flame.additive)
+    draw(previousAge)
+  }
+
+  return {
+    get active() { return isActive() },
+    ignite(duration) {
+      phase=Math.random()*8
+      previousAge=0
+      revealAge=duration
+      refresh()
+    },
+    release(age) {
+      revealAge=age
+      return new Promise(resolve=>{
+        finishFade=resolve
+        draw(age)
+      })
+    },
+    draw,refresh
+  }
+})()
+
+;
+'use strict'
+
+function createSealRenderer(canvas) {
+  const gl=canvas.getContext('webgl2',{
+    alpha:true,antialias:false,depth:false,stencil:false,failIfMajorPerformanceCaveat:true
+  })
+  if (!gl) return null
+  let program
+  try {
+    program=linkWebGLProgram(gl,`#version 300 es
+      in vec4 aQuad;
+      in vec2 aStyle;
+      uniform vec2 uView;
+      out vec2 vUv;
+      out float vOpacity;
+      flat out float vSprite;
+      void main() {
+        vUv=vec2(float(gl_VertexID & 1),float(gl_VertexID >> 1));
+        vec2 local=(vUv-.5)*aQuad.z;
+        float c=cos(aQuad.w),s=sin(aQuad.w);
+        vec2 position=(aQuad.xy+mat2(c,s,-s,c)*local)/uView*2.0-1.0;
+        gl_Position=vec4(position.x,-position.y,0.0,1.0);
+        vOpacity=aStyle.x;
+        vSprite=aStyle.y;
+      }
+    `,`#version 300 es
+      precision mediump float;
+      uniform sampler2D uArt;
+      uniform int uMode;
+      uniform vec3 uColor;
+      in vec2 vUv;
+      in float vOpacity;
+      flat in float vSprite;
+      out vec4 pixel;
+      void main() {
+        if (uMode==2) {
+          float r=length(vUv-.5)*2.0;
+          float a=max(0.0,min(r/.85,(1.0-r)/.15))*.4*vOpacity;
+          pixel=vec4(uColor*a,a);
+        } else {
+          vec2 uv=uMode==1 ? vec2((vUv.x+vSprite)/2.0,vUv.y) : vUv;
+          pixel=texture(uArt,uv)*vOpacity;
+        }
+        if (pixel.a<=.003) discard;
+      }
+    `)
+  } catch (error) {
+    console.warn('Using Canvas 2D for seals.',error)
+    return null
+  }
+
+  const instance=gl.createBuffer()
+  const data=new Float32Array(126*6)
+  const art=new WeakMap()
+  const fields=Object.fromEntries(['View','Mode','Color'].map(name=>[name,gl.getUniformLocation(program,'u'+name)]))
+  let count=0, castVersion=0
+  const spriteSize=56
+  const atlas=document.createElement('canvas')
+  atlas.width=spriteSize*2
+  atlas.height=spriteSize
+  const ctx=atlas.getContext('2d')
+  for (const [i,radius] of [4,11].entries()) sigils.flare(ctx,(i+.5)*spriteSize,spriteSize/2,radius)
+
+  gl.useProgram(program)
+  gl.bindBuffer(gl.ARRAY_BUFFER,instance)
+  gl.bufferData(gl.ARRAY_BUFFER,data.byteLength,gl.DYNAMIC_DRAW)
+  for (const [name,size,offset] of [['aQuad',4,0],['aStyle',2,16]]) {
+    const index=gl.getAttribLocation(program,name)
+    gl.enableVertexAttribArray(index)
+    gl.vertexAttribPointer(index,size,gl.FLOAT,false,24,offset)
+    gl.vertexAttribDivisor(index,1)
+  }
+  gl.enable(gl.BLEND)
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true)
+
+  function texture(source,mipmapped) {
+    const tex=gl.createTexture()
+    gl.bindTexture(gl.TEXTURE_2D,tex)
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE)
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE)
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,mipmapped ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR)
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR)
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,source)
+    return tex
+  }
+  const sprites=texture(atlas,false)
+
+  function quad(x,y,size,angle,opacity,sprite=0) {
+    const i=count++*6
+    data[i]=x
+    data[i+1]=y
+    data[i+2]=size
+    data[i+3]=angle
+    data[i+4]=opacity
+    data[i+5]=sprite
+  }
+
+  function draw(mode,additive) {
+    gl.uniform1i(fields.Mode,mode)
+    gl.blendFunc(gl.ONE,additive ? gl.ONE : gl.ONE_MINUS_SRC_ALPHA)
+    gl.bufferSubData(gl.ARRAY_BUFFER,0,data,0,count*6)
+    gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,count)
+    count=0
+  }
+
+  return {
+    available:()=>!gl.isContextLost(),
+    newCast() { castVersion++ },
+    begin(width,height,pixelWidth,pixelHeight) {
+      if (canvas.width!==pixelWidth || canvas.height!==pixelHeight) {
+        canvas.width=pixelWidth
+        canvas.height=pixelHeight
+      }
+      gl.viewport(0,0,pixelWidth,pixelHeight)
+      gl.uniform2f(fields.View,width,height)
+      gl.clear(gl.COLOR_BUFFER_BIT)
+    },
+    ring(source,x,y,size,angle,opacity) {
+      let cached=art.get(source)
+      if (!cached) {
+        cached={tex:texture(source,true),version:castVersion,size:source.width}
+        art.set(source,cached)
+        gl.generateMipmap(gl.TEXTURE_2D)
+      } else {
+        gl.bindTexture(gl.TEXTURE_2D,cached.tex)
+        if (cached.version!==castVersion) {
+          if (cached.size===source.width) {
+            gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,source)
+          } else {
+            gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,source)
+            cached.size=source.width
+          }
+          gl.generateMipmap(gl.TEXTURE_2D)
+          cached.version=castVersion
+        }
+      }
+      quad(x,y,size,angle,opacity)
+      draw(0,false)
+    },
+    glow(x,y,size,color,opacity) {
+      const rgb=Number.parseInt(color.slice(1),16)
+      gl.uniform3f(fields.Color,(rgb>>16)/255,((rgb>>8)&255)/255,(rgb&255)/255)
+      quad(x,y,size,0,opacity)
+      draw(2,true)
+    },
+    flare(x,y,scale,opacity,kind) {
+      quad(x,y,spriteSize*scale,0,opacity,kind)
+    },
+    drawFlares() {
+      if (!count) return
+      gl.bindTexture(gl.TEXTURE_2D,sprites)
+      draw(1,true)
+    }
+  }
+}
+
+;
+'use strict'
+
+// Draw the current ritual frame using WebGL or Canvas 2D.
+function createCircleRenderer(readFrame) {
+  const stage = document.querySelector('#stage')
+  const centerCanvas = document.querySelector('#seal')
+  const centerGpuCanvas = document.querySelector('#seal-gpu')
+  const sideGpuCanvas = document.querySelector('#seal-sides')
+  const sky = document.querySelector('#sky')
+  const space = sky.getContext('2d')
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)')
+  const tau = 2 * Math.PI
+  const {flare} = sigils
+  const artwork = gameSettings.current.points.map(()=>({layers:{},last:{}}))
+  let centerExtent = 350, centerZoom = 1
+  let centerScene, centerGpu, sideGpu
   let width,height
+  let skyDrawn = -Infinity, skyOverlay = false
   const dust=Array.from({length:240},()=>({
     x:Math.random(),y:Math.random(),s:Math.random()**4*1.65+.4,phase:Math.random()*tau
   }))
@@ -407,18 +3198,23 @@ const ritual = (() => {
     sky.width=width*ratio
     sky.height=height*ratio
     space.setTransform(ratio,0,0,ratio,0,0)
+    skyDrawn=-Infinity
   }
-  let start=-10000, burst=-10000, duration=1, win=false, angle=0, previous=0
-  function draw(now) {
-    if(!reduce.matches) requestAnimationFrame(draw)
-    if(now-previous<30 && !reduce.matches) return
-    const dt=Math.min(64,now-previous)
-    previous=now
-    const t=now/1000
-    const progress=reduce.matches?1:Math.min(1,(now-start)/duration)
-    const flash=reduce.matches?1:Math.min(1,(now-burst)/950)
-    const energy=Math.sin(progress*Math.PI)
-    angle+=dt*(.000035+energy*.0035)
+  let angle=0, previous=0, frame=null, idleTimer=null
+
+  function syncAnimations(speed) {
+    for (const animation of stage.getAnimations({subtree:true})) {
+      animation.updatePlaybackRate(speed)
+    }
+  }
+  function scheduleDraw() {
+    if (idleTimer!==null) {
+      clearTimeout(idleTimer)
+      idleTimer=null
+    }
+    if (frame===null) frame=requestAnimationFrame(draw)
+  }
+  function drawSky(t) {
     space.clearRect(0,0,width,height)
     for (const p of dust) {
       space.globalAlpha=.5+.43*Math.sin(t*1.3+p.phase)
@@ -427,53 +3223,436 @@ const ritual = (() => {
       if (p.s>2) flare(space,x,y,6)
       else space.fillRect(x,y,p.s,p.s)
     }
-    const ctx=scene
-    ctx.setTransform(2,0,0,2,700,700)
-    ctx.clearRect(-350,-350,700,700)
-    function ring(img,angle,scale=1) {
-      ctx.save()
-      ctx.rotate(angle)
-      ctx.scale(scale,scale)
-      ctx.drawImage(img,-350,-350,700,700)
-      ctx.restore()
+  }
+  function sideBounds(visible,layout) {
+    let left=width, top=height, right=0, bottom=0
+    for (const seal of visible) {
+      if (seal.point===0) continue
+      const {x,y}=layout.positions[seal.point]
+      const reach=layout.size*seal.scale*seal.reach
+      left=Math.min(left,x-reach)
+      top=Math.min(top,y-reach)
+      right=Math.max(right,x+reach)
+      bottom=Math.max(bottom,y+reach)
     }
-    ring(outline,angle*.6)
-    ring(lattice,-angle*1.35,1+.06*energy)
-    ring(runes,angle)
-    ring(compass,progress<1?Math.PI*2*(progress*progress*(3-2*progress)):0)
-    ctx.globalCompositeOperation='lighter'
-    for(let i=0;i<36;i++) {
-      const a=angle*(i%2?-1:1)+i*2.4
-      const radius=154+(i*59%162)
-      ctx.globalAlpha=(.5+.5*Math.cos(a*4+t+i))*.85
-      flare(ctx,Math.sin(a)*radius,Math.cos(a)*radius,i%5?4:11)
+    left=Math.max(0,Math.floor(left))
+    top=Math.max(0,Math.floor(top))
+    return {left,top,width:Math.min(width,Math.ceil(right))-left,height:Math.min(height,Math.ceil(bottom))-top}
+  }
+  function draw(now) {
+    frame=null
+    const {elapsed,progress,active,visible,nova,novaAge,win,spellColor,speed}=readFrame(now)
+    const flameActive=orbFlame.active
+    const animating=active || novaAge<1 || flameActive
+    if (animating) scheduleDraw()
+    if(now-previous<30 && frame!==null) return
+    const dt=Math.min(64,now-previous)
+    previous=now
+    const t=reduce.matches?0:now/1000
+    const energy=reduce.matches?0:Math.sin(progress*Math.PI)
+    if (flameActive) orbFlame.draw(elapsed)
+    const sides=visible.some(seal=>seal.point!==0)
+    const gpuSides=sides && sideGpu?.available()
+    const novaActive=novaAge>=0 && novaAge<1
+    const overlay=novaActive || (sides && !gpuSides)
+    if (skyOverlay || overlay || now-skyDrawn>=83) {
+      drawSky(t)
+      skyDrawn=now
     }
-    if(energy>.01 || flash<1) {
-      ctx.globalAlpha=1
-      const r=flash<1?150+flash*185:224
-      const glow=ctx.createRadialGradient(0,0,0,0,0,r+20)
-      glow.addColorStop(0,'transparent')
-      glow.addColorStop(.85,flash<1 && win?'#ffc457aa':'#9143ff99')
-      glow.addColorStop(1,'transparent')
-      ctx.globalAlpha=flash<1?1-flash:energy
-      ctx.fillStyle=glow
-      ctx.fillRect(-350,-350,700,700)
-      for (let i=0;i<90;i++) {
-        const a=i*2.4+angle
-        const dist=flash<1?125+flash*(160+i%7*20):320-(progress*340+i*21)%176
-        flare(ctx,Math.sin(a)*dist,Math.cos(a)*dist,i%6+3)
+    skyOverlay=overlay
+    if (novaActive) {
+      novaEffect.draw(space,nova,novaAge,{bounds:pointLayout.read().bounds,width,height,color:spellColor,win,reduced:reduce.matches})
+    } else novaEffect.clear()
+    if (!gpuSides) sideGpuCanvas.hidden=true
+    if (visible[0]?.point!==0) {
+      centerCanvas.classList.remove('active')
+      centerGpuCanvas.hidden=true
+    }
+    if (!active) {
+      if (!animating && !reduce.matches) idleTimer=setTimeout(scheduleDraw,83)
+      return
+    }
+    angle+=dt*speed*(reduce.matches ? .00045 : .0004+energy*.0035)
+    const layout=pointLayout.read()
+    const ratio=Math.min(devicePixelRatio,1.5)
+    let sideView
+    if (gpuSides) {
+      sideView=sideBounds(visible,layout)
+      const {width:w,height:h}=sideView
+      sideGpuCanvas.hidden=w<=0 || h<=0
+      if (!sideGpuCanvas.hidden) {
+        for (const [field,value] of Object.entries(sideView)) sideGpuCanvas.style[field]=value+'px'
+        sideGpu.begin(w,h,Math.max(1,Math.round(w*ratio)),Math.max(1,Math.round(h*ratio)))
       }
     }
-    ctx.globalAlpha=1
-    ctx.globalCompositeOperation='source-over'
+    for (const seal of visible) {
+      if (seal.point===0) {
+        if (centerGpu?.available()) {
+          const logical=centerExtent*2
+          const pixels=Math.max(1,Math.min(1400,Math.ceil(layout.bounds.width*centerZoom*seal.scale*ratio)))
+          centerGpu.begin(logical,logical,pixels,pixels)
+          drawSeal(null,seal,elapsed,energy,progress,t,centerGpu,centerExtent,centerExtent)
+          centerGpuCanvas.hidden=false
+          continue
+        }
+        centerGpuCanvas.hidden=true
+        centerCanvas.classList.add('active')
+        centerScene ??= centerCanvas.getContext('2d')
+        centerScene.setTransform(2/centerZoom,0,0,2/centerZoom,700,700)
+        centerScene.clearRect(-centerExtent,-centerExtent,centerExtent*2,centerExtent*2)
+        centerScene.save()
+        drawSeal(centerScene,seal,elapsed,energy,progress,t)
+        centerScene.restore()
+        continue
+      }
+      const center=layout.positions[seal.point]
+      const diameter=layout.size*seal.scale/700
+      if (gpuSides) {
+        if (!sideGpuCanvas.hidden) {
+          drawSeal(null,seal,elapsed,energy,progress,t,sideGpu,center.x-sideView.left,center.y-sideView.top,diameter)
+        }
+        continue
+      }
+      space.save()
+      space.translate(center.x,center.y)
+      space.scale(diameter,diameter)
+      drawSeal(space,seal,elapsed,energy,progress,t)
+      space.restore()
+    }
   }
+  function drawSeal(ctx,seal,elapsed,energy,progress,t,gpu,x=0,y=0,unit=1) {
+    let intensity=0
+    const turn=angle+seal.turn
+    for (const {key,delay,life,scale:percent} of seal.layers) {
+      const age=elapsed-seal.delay-delay
+      if (age<=0 || age>=life) continue
+      const fadeIn=Math.min(480,life*.25)
+      const fadeOut=Math.min(1400,life*.4)
+      const alpha=Math.min(1,age/fadeIn,(life-age)/fadeOut)
+      const opacity=alpha*alpha*(3-2*alpha)
+      if (key!=='halo') intensity=Math.max(intensity,opacity)
+      let rotation=turn
+      if (key==='halo') rotation=0
+      if (key==='outline') rotation=turn*.6
+      if (key==='lattice') rotation=-turn*1.35
+      if (key==='compass') rotation=seal.turn+age*(reduce.matches ? .0003 : .00175)
+      const scale=percent/100
+      const image=artwork[seal.point].layers[key]
+      if (gpu) {
+        gpu.ring(image,x,y,700*scale*unit,rotation,opacity)
+        continue
+      }
+      ctx.save()
+      ctx.globalAlpha=opacity
+      ctx.rotate(rotation)
+      ctx.scale(scale,scale)
+      ctx.drawImage(image,-350,-350,700,700)
+      ctx.restore()
+    }
+    if (!intensity) return
+    if (!gpu) ctx.globalCompositeOperation='lighter'
+    const spark=(dx,dy,size,opacity) => {
+      if (gpu) {
+        const large=size===11
+        gpu.flare(x+dx*unit,y+dy*unit,unit*(large?1:size/4),opacity,large?1:0)
+      } else {
+        ctx.globalAlpha=opacity
+        flare(ctx,dx,dy,size)
+      }
+    }
+    if(energy>.01) {
+      const opacity=energy*intensity
+      if (gpu) gpu.glow(x,y,488*unit,seal.color,opacity)
+      else {
+        const glow=ctx.createRadialGradient(0,0,0,0,0,244)
+        glow.addColorStop(0,'transparent')
+        glow.addColorStop(.85,seal.color+'66')
+        glow.addColorStop(1,'transparent')
+        ctx.globalAlpha=opacity
+        ctx.fillStyle=glow
+        ctx.fillRect(-244,-244,488,488)
+      }
+      for (let i=0;i<(seal.point===0?90:30);i++) {
+        const a=i*2.4+turn
+        const dist=320-(progress*340+i*21)%176
+        spark(Math.sin(a)*dist,Math.cos(a)*dist,i%6+3,opacity)
+      }
+    }
+    for(let i=0;i<(seal.point===0?36:20);i++) {
+      const a=turn*(i%2?-1:1)+i*2.4
+      const radius=154+(i*59%162)
+      spark(Math.sin(a)*radius,Math.cos(a)*radius,i%5?4:11,(.5+.5*Math.cos(a*4+t+i))*.85*intensity)
+    }
+    gpu?.drawFlares()
+  }
+  function prepareSeal({point,layers,delay,min,max},usedPalettes) {
+    const pointSize=pointLayout.read().size
+    const largestLayer=Math.max(100,...layers.map(layer=>layer.scale))/100
+    const projected=pointSize*(max/100)*largestLayer*Math.min(devicePixelRatio,2)
+    const resolution=point===0 ? 1400 : Math.min(700,Math.max(256,Math.ceil(projected/128)*128))
+    const art=artwork[point]
+    for (const {key} of layers) {
+      const image=art.layers[key]
+      if (image && image.width!==resolution) image.width=image.height=resolution
+    }
+    const color=sigils.redraw(layers,art,usedPalettes,resolution)
+    if (point===0) stage.style.setProperty('--spell-color',color)
+    const reach=Math.max(.55,...layers.map(layer=>layer.scale*Math.SQRT1_2/100))
+    const scale=(min+Math.random()*(max-min))/100
+    const turn=point===0?0:Math.random()*tau
+    return {point,layers,color,delay,scale,turn,reach}
+  }
+
+  function prepareCast(centerSeal,hasSides) {
+    if (centerSeal?.layers.length && centerGpu===undefined) centerGpu=createSealRenderer(centerGpuCanvas)
+    if (hasSides && sideGpu===undefined) sideGpu=createSealRenderer(sideGpuCanvas)
+    centerGpu?.newCast()
+    sideGpu?.newCast()
+    centerCanvas.classList.remove('active')
+    centerGpuCanvas.hidden=true
+    if (centerSeal?.layers.length) {
+      // The center canvas keeps its full stage size at every multiplier.
+      centerZoom=Math.max(1,...centerSeal.layers.map(layer=>layer.scale/100))
+      centerExtent=350*centerZoom
+      centerCanvas.style.transform=centerGpuCanvas.style.transform='scale('+(centerZoom*centerSeal.scale)+')'
+    }
+  }
+
   resize()
-  draw(performance.now())
-  window.addEventListener('resize',()=>{resize();if(reduce.matches)draw(performance.now())})
-  reduce.addEventListener('change',()=>draw(performance.now()))
+  scheduleDraw()
+  window.addEventListener('resize',()=>{resize();scheduleDraw()})
+  reduce.addEventListener('change',()=>{skyDrawn=-Infinity;scheduleDraw()})
+  return {prepareSeal,prepareCast,syncAnimations,scheduleDraw}
+}
+
+;
+'use strict'
+
+// Keep casting, reveal, and delayed effects on the same adjustable clock.
+const ritual = (() => {
+  const {layerOrder} = gameSettings
+  let seals = [], spellColor, nova = null
+  let start=-10000, duration=1, win=false
+  let visibleUntil=0, delayedUntil=0
+  let speed=1, offset=0, pending=null
+
+  const spellTime = (now=performance.now()) => now*speed+offset
+
+  function schedule(end,callback) {
+    const timer=setTimeout(() => {
+      pending=null
+      callback()
+    }, Math.max(0,end-spellTime())/speed)
+    pending={timer,end,callback}
+  }
+
+  function readFrame(now) {
+    const time=spellTime(now)
+    const elapsed=Math.max(0,time-start)
+    const progress=Math.min(1,elapsed/duration)
+    const active=time<visibleUntil
+    const visible=active ? seals.filter(seal=>time>seal.firstFrame && time<seal.lastFrame) : []
+    const novaAge=nova ? (time-nova.start)/nova.duration : 1
+    return {elapsed,progress,active,visible,nova,novaAge,win,spellColor,speed}
+  }
+
+  const renderer=createCircleRenderer(readFrame)
+
+  function planLayers(timings,count) {
+    return layerOrder.slice(0,count).reverse()
+      .map(key=>({key,...timings[key]}))
+      .filter(layer=>layer.life>0 && layer.scale>0)
+  }
+
+  function choosePoints(count) {
+    const available = [1,2,3,4,5]
+    return [0,...Array.from({length:count-1},()=>available.splice(Math.floor(Math.random()*available.length),1)[0])]
+  }
+
   return {
-    charge(ms){start=performance.now();duration=ms},
-    reveal(hit){burst=performance.now();win=hit}
+    get speed() { return speed },
+    setSpeed(next) {
+      offset+=performance.now()*(speed-next)
+      speed=next
+      renderer.syncAnimations(speed)
+      if (pending) {
+        clearTimeout(pending.timer)
+        schedule(pending.end,pending.callback)
+      }
+    },
+    charge(ms, pointCount, onResult) {
+      const {points,timings}=gameSettings.current
+      const halo={key:'halo',...timings.halo}
+      const usedPalettes=new Set()
+      seals=choosePoints(pointCount).sort((a,b)=>a-b).map(point=>{
+        const {min,max,delay,halo:hasHalo}=points[point]
+        // Draw the background first, behind the inner seals.
+        const layers=planLayers(timings,gameSettings.layerCount(point))
+          .sort((a,b)=>(a.key==='outline'?-1:0)-(b.key==='outline'?-1:0))
+        if (hasHalo && halo.life>0 && halo.scale>0) layers.unshift(halo)
+        return renderer.prepareSeal({point,layers,delay,min,max},usedPalettes)
+      })
+      const centerSeal=seals[0]
+      spellColor=centerSeal.color
+      orbFlame.ignite(ms)
+      start=spellTime()
+      duration=ms
+      win=false
+      nova=novaEffect.prepare(gameSettings.novaAt(innerWidth),start)
+      visibleUntil=delayedUntil=start
+      for (const seal of seals) {
+        if (!seal.layers.length) continue
+        seal.firstFrame=start+seal.delay+Math.min(...seal.layers.map(layer=>layer.delay))
+        seal.lastFrame=start+seal.delay+Math.max(...seal.layers.map(layer=>layer.delay+layer.life))
+        visibleUntil=Math.max(visibleUntil,seal.lastFrame)
+        if (seal.delay>0) delayedUntil=Math.max(delayedUntil,seal.lastFrame)
+      }
+      const hasSides=seals.some(seal=>seal.point!==0 && seal.layers.length)
+      renderer.prepareCast(centerSeal,hasSides)
+      renderer.syncAnimations(speed)
+      renderer.scheduleDraw()
+      schedule(start+duration,onResult)
+    },
+    reveal(hit, waitForEffects) {
+      win=hit
+      renderer.syncAnimations(speed)
+      const now=spellTime()
+      const flameFinished=orbFlame.release(now-start)
+      const end=waitForEffects ? Math.max(visibleUntil,nova?.end ?? 0) : delayedUntil
+      const effectsFinished=end>now ? new Promise(resolve=>schedule(end,resolve)) : undefined
+      renderer.scheduleDraw()
+      return Promise.all([flameFinished,effectsFinished])
+    }
+  }
+})()
+
+;
+'use strict'
+
+const successBackdrop = (() => {
+  const backdrop = document.getElementById('success-backdrop')
+  const cast = document.getElementById('cast')
+  const successScenes = [
+    'astral-caster','golden-astrolabe','phoenix-seal','orbital-atlas','ink-eclipse','lunar-reliquary',
+    'ivory-star-compass','moon-over-spires','jade-lunar-veil','night-bloom-atlas','celestial-clockwork',
+    'sapphire-oracle','moonlit-tide','agate-solar-map','astral-lyre','winter-constellations'
+  ]
+  let lastSuccessScene
+  let requestedSuccessScene
+  let visibleSuccessArt
+  let successSceneRequest = 0
+  let successFade
+
+  function alignLunarScene() {
+    const lunarScenes = backdrop.querySelectorAll('.lunar-reliquary')
+    if (!lunarScenes.length) return
+    const {left,top,width,height} = cast.getBoundingClientRect()
+    const bounds = backdrop.getBoundingClientRect()
+    for (const image of lunarScenes) {
+      image.style.left = (left+width/2-bounds.left)+'px'
+      image.style.top = (top+height/2-bounds.top)+'px'
+      // The shorter axis of the painted rim is 177 px in the 1120 px image.
+      image.style.width = (width*1.09*1120/177)+'px'
+    }
+  }
+  pointLayout.onChange(alignLunarScene)
+
+  function refresh() {
+    const {scale,opacity} = gameSettings.current.successBackground
+    backdrop.style.setProperty('--background-scale',scale/100)
+    backdrop.style.setProperty('--background-opacity',opacity/100)
+  }
+  refresh()
+
+  function pickScene() {
+    const scenes = successScenes.filter(name=>name!==requestedSuccessScene)
+    return scenes[Math.floor(Math.random()*scenes.length)]
+  }
+
+  function crossfadeSuccessArt(previous,incoming) {
+    const {in:fadeIn,out:fadeOut} = gameSettings.current.successBackground
+    const duration = Math.max(incoming?fadeIn:0,previous?fadeOut:0)
+    // This opacity-only transition follows the player's explicit background timing settings.
+    if (!duration) {
+      previous?.remove()
+      return
+    }
+
+    let frames = [{offset:0,opacity:0},{offset:1,opacity:1}]
+    let easing = 'ease-in-out'
+    if (previous && incoming && fadeIn && fadeOut && fadeIn!==fadeOut) {
+      // Give both timings weight while keeping the incoming and outgoing opacities complementary.
+      const times = new Set([0, .25, .5, .75, 1].flatMap(t=>[t*fadeIn,t*fadeOut]))
+      const progress = (time,seconds) => {
+        const t = Math.min(1,time/seconds)
+        return t*t*(3-2*t)
+      }
+      frames = [...times].sort((a,b)=>a-b).map(time=>({
+        offset:time/duration,opacity:(progress(time,fadeIn)+progress(time,fadeOut))/2
+      }))
+      easing = 'linear'
+    }
+
+    // Hold the starting alpha until the browser presents the animation's first frame.
+    const animate = (image,keyframes) => image.animate(keyframes,{
+      duration:duration*1000,easing,fill:'backwards'
+    }).finished
+    const fades = []
+    if (previous) fades.push(animate(previous,frames.map(({offset,opacity})=>({offset,opacity:1-opacity}))))
+    if (incoming) fades.push(animate(incoming,frames))
+    successFade = Promise.allSettled(fades).then(()=>{
+      previous?.remove()
+      successFade = undefined
+    })
+  }
+
+  async function showScene(name) {
+    if (requestedSuccessScene===name) return
+    requestedSuccessScene = name
+    const request = ++successSceneRequest
+    let incoming
+    if (name) {
+      incoming = new Image()
+      incoming.alt = ''
+      incoming.src = 'assets/success/'+name+'.webp'
+      try { await incoming.decode() }
+      catch {
+        if (request===successSceneRequest) requestedSuccessScene = visibleSuccessArt?.dataset.scene
+        return
+      }
+      incoming.dataset.scene = name
+      if (name==='lunar-reliquary') incoming.classList.add(name)
+    }
+    // Finish blending the two mounted images before starting the latest pending swap.
+    if (successFade) await successFade
+    if (request!==successSceneRequest || visibleSuccessArt?.dataset.scene===name) return
+
+    const previous = visibleSuccessArt
+    previous?.classList.remove('visible')
+    visibleSuccessArt = incoming
+    if (incoming) {
+      backdrop.append(incoming)
+      alignLunarScene()
+      incoming.classList.add('visible')
+    }
+    crossfadeSuccessArt(previous,incoming)
+  }
+
+  return {
+    refresh,
+    reveal() {
+      lastSuccessScene = pickScene()
+      return showScene(lastSuccessScene)
+    },
+    ensurePreview() {
+      if (!requestedSuccessScene) return showScene(successScenes[0])
+    },
+    previewNext() {
+      return showScene(pickScene())
+    },
+    restore() {
+      return showScene(lastSuccessScene)
+    }
   }
 })()
 
@@ -482,30 +3661,70 @@ const ritual = (() => {
 
 const get = id => document.getElementById(id)
 const cast = get('cast')
+const autoButton = get('auto-cast')
 const historyButton = get('history')
 const sound = get('sound')
+const speedButton = get('speed')
 const modes = document.querySelectorAll('[data-count]')
+const castControls = document.querySelectorAll('#cast, #history, #restart, #power button, #mana-balance, #base-cost, [data-count]')
 const dialog = document.querySelector('dialog')
-const key = 'voidcaster.recent'
+const ledger = createLedger(!!get('debug'))
 let count = 1
-let recent = []
+let autoCasting = false
 let current
 let audio
 let fromHistory = false
 
 try {
-  const saved = JSON.parse(localStorage.getItem(key))
-  if (Array.isArray(saved)) {
-    recent = saved.filter(row => typeof row === 'string' && /^(?:[01]|[01]{1000})$/.test(row)).slice(0,10)
-  }
   if (localStorage.getItem('voidcaster.mute') === 'yes') sound.setAttribute('aria-pressed', 'false')
 } catch { /* Storage may be unavailable in private browsing. */ }
 
-function save(name, value) {
-  try { localStorage.setItem(name, value) } catch { /* Keep this session in memory. */ }
+const amount = value => value.toLocaleString('en-US')
+
+function updateBalance() {
+  const {balance} = ledger.mana
+  get('mana').textContent = amount(balance)
+  const input = get('mana-balance')
+  if (input && input.valueAsNumber!==balance) input.value = balance
 }
 
-function chime(notes) {
+function updateMana() {
+  const mana = ledger.mana
+  const cost = ledger.cost(count)
+  const short = mana.balance < cost
+  updateBalance()
+  get('cost').textContent = amount(cost)
+  get('power-value').textContent = mana.power+'×'
+  get('cost-line').classList.toggle('short',short)
+  get('cost-label').textContent = short?'法力不足，需':'消耗'
+  get('power').title = '每次成功回補 '+amount(ledger.refundPerHit())+' 法力'
+  get('power-down').disabled = mana.power===1
+  get('power-up').disabled = mana.power===ledger.maxPower
+  get('restart').hidden = !!get('debug') || mana.balance>=mana.baseCost
+  cast.disabled = short
+  autoButton.disabled = mana.balance < ledger.cost(1)
+}
+
+function changePower(delta) {
+  ledger.updateMana({power:ledger.mana.power+delta})
+  ready()
+}
+get('power-down').onclick = () => changePower(-1)
+get('power-up').onclick = () => changePower(1)
+get('restart').onclick = () => {
+  ledger.resetMana()
+  ready()
+}
+updateMana()
+
+speedButton.onclick = () => {
+  const speed = ritual.speed % 6 + 1
+  ritual.setSpeed(speed)
+  get('multiplier').textContent = speed+'×'
+  speedButton.setAttribute('aria-label','施法速度 '+speed+' 倍，點擊切換至 '+(speed%6+1)+' 倍')
+}
+
+function chime(notes, speed=1) {
   if (sound.getAttribute('aria-pressed') === 'false' || !window.AudioContext) return
   try {
     audio ??= new AudioContext()
@@ -513,14 +3732,14 @@ function chime(notes) {
     notes.forEach((pitch,i) => {
       const osc = audio.createOscillator()
       const volume = audio.createGain()
-      const at = audio.currentTime+i*.09
+      const at = audio.currentTime+i*.09/speed
       osc.frequency.value = pitch
       volume.gain.setValueAtTime(0,at)
-      volume.gain.linearRampToValueAtTime(.05,at+.025)
-      volume.gain.exponentialRampToValueAtTime(.0001,at+1.5)
+      volume.gain.linearRampToValueAtTime(.05,at+.025/speed)
+      volume.gain.exponentialRampToValueAtTime(.0001,at+1.5/speed)
       osc.connect(volume).connect(audio.destination)
       osc.start(at)
-      osc.stop(at+1.6)
+      osc.stop(at+1.6/speed)
     })
   } catch { /* Audio is optional. */ }
 }
@@ -528,7 +3747,8 @@ function chime(notes) {
 sound.onclick = () => {
   const mute = sound.getAttribute('aria-pressed') === 'true'
   sound.setAttribute('aria-pressed',String(!mute))
-  save('voidcaster.mute',mute?'yes':'no')
+  try { localStorage.setItem('voidcaster.mute',mute?'yes':'no') }
+  catch { /* Keep the current session muted. */ }
   if (mute && audio) audio.suspend().catch(()=>{})
   if (!mute) chime([660,990])
 }
@@ -539,32 +3759,43 @@ function label(title, subtitle, style='') {
   get('action').textContent = subtitle
 }
 
-function ready() {
-  label('施法',count===1?'CAST':'× 1,000')
+function readyLabel() {
+  label('施法',count===1?'':'× 1,000')
   cast.setAttribute('aria-label',count===1?'施法一次':'施法一千次')
+}
+function ready() {
+  updateMana()
+  readyLabel()
+}
+function setAutoCasting(active) {
+  autoCasting = active
+  autoButton.setAttribute('aria-pressed',String(active))
+  autoButton.textContent = active?'停止自動':'自動施法'
+  for (const mode of modes) {
+    mode.setAttribute('aria-pressed',String(!active && Number(mode.dataset.count)===count))
+  }
 }
 for (const mode of modes) {
   mode.onclick = () => {
     count = Number(mode.dataset.count)
-    for (const option of modes) option.setAttribute('aria-pressed',String(mode===option))
+    setAutoCasting(false)
     ready()
   }
 }
-
-// Ignore the six leftover byte values so each tenth has equal probability.
-function roll(total) {
-  const bytes = new Uint8Array(total)
-  let result = ''
-  while (result.length < total) {
-    crypto.getRandomValues(bytes)
-    for (const byte of bytes) {
-      if (byte < 250) result += byte < 25 ? '1' : '0'
-      if (result.length === total) break
-    }
+autoButton.onclick = () => {
+  if (autoCasting) {
+    setAutoCasting(false)
+    autoButton.disabled = true
+    return
   }
-  return result
+  if (autoButton.disabled || dialog.open || ledger.mana.balance<ledger.cost(1)) return
+  count = 1
+  setAutoCasting(true)
+  ready()
+  castSpell()
 }
-const hitCount = bits => bits.split('1').length - 1
+
+const {hitCount} = ledger
 const percent = bits => (hitCount(bits)*100/bits.length).toFixed(1)+'%'
 
 function listResults() {
@@ -573,9 +3804,9 @@ function listResults() {
     const hit = current[i] === '1'
     if (get('only').checked && !hit) continue
     const number = String(i+1).padStart(4,'0')
-    rows.push('<li class="'+(hit?'hit':'miss')+'"><span>#'+number+'</span><span>'+(hit?'✦　命中':'·　未命中')+'</span></li>')
+    rows.push('<li class="'+(hit?'hit':'miss')+'"><span>#'+number+'</span><span>'+(hit?'✦　成功':'·　失敗')+'</span></li>')
   }
-  get('details').innerHTML = rows.join('') || '<li>本批沒有命中</li>'
+  get('details').innerHTML = rows.join('') || '<li>本批沒有成功紀錄</li>'
   get('details').scrollTop = 0
 }
 get('only').onchange = listResults
@@ -590,6 +3821,7 @@ function panel(batch) {
 }
 
 function showBatch(bits, archived) {
+  get('batch-mana').hidden = archived
   current = bits
   fromHistory = archived
   const hits = hitCount(bits)
@@ -597,7 +3829,7 @@ function showBatch(bits, archived) {
   get('rate').textContent = percent(bits)
   get('stars').innerHTML = Array.from(bits,(v,i) => v==='1'
     ? '<i class="lit" style="animation-delay:-'+(i%19)/10+'s"></i>' : '<i></i>').join('')
-  get('misses').textContent = '共 1,000 次 · 未命中 '+(1000-hits)+' 次'
+  get('misses').textContent = '共 1,000 次 · 失敗 '+(1000-hits)+' 次'
   get('only').checked = false
   listResults()
   panel(true)
@@ -605,6 +3837,7 @@ function showBatch(bits, archived) {
 }
 
 function showHistory() {
+  const recent = ledger.recent
   fromHistory = false
   get('empty').hidden = recent.length > 0
   get('records').replaceChildren()
@@ -616,10 +3849,10 @@ function showHistory() {
     const value = document.createElement('span')
     title.textContent = (i===0?'最新':String(i+1).padStart(2,'0'))+'　'+(bits.length===1?'單次':'千次')
     if (bits.length===1) {
-      value.textContent = bits==='1'?'✦　命中':'未命中'
+      value.textContent = bits==='1'?'✦　成功':'失敗'
       if (bits==='1') li.className = 'hit'
     } else {
-      value.textContent = hitCount(bits)+' 次命中 · '+percent(bits)+'　›'
+      value.textContent = '成功 '+hitCount(bits)+' 次 · '+percent(bits)+'　›'
       row.onclick = () => showBatch(bits,true)
     }
     row.append(title,value)
@@ -633,37 +3866,62 @@ get('back').onclick = () => fromHistory ? showHistory() : dialog.close()
 get('close').onclick = () => dialog.close()
 dialog.onclose = () => { if (count===1000) ready() }
 
-cast.onclick = () => {
+function castSpell() {
   if (cast.disabled || dialog.open) return
-  const bits = roll(count)
-  const delay = matchMedia('(prefers-reduced-motion: reduce)').matches ? 120 : 1350
+  const result = ledger.begin(count,gameSettings.current.baseRate)
+  if (!result) return
+  const {bits,hits,cost,refund,power} = result
+  const automatic = autoCasting
+  updateBalance()
+  const delay = 2200
+  cast.style.setProperty('--charge', delay+'ms')
   const lock = disabled => {
-    for (const control of [cast,historyButton,...modes]) control.disabled = disabled
+    for (const control of castControls) control.disabled = disabled
+    autoButton.disabled = disabled && !autoCasting
   }
   lock(true)
-  label('施法中',count===1?'CASTING':'× 1,000','casting')
-  ritual.charge(delay)
-  chime([220,330,440,554,660,880])
-  setTimeout(() => {
-    recent = [bits,...recent].slice(0,10)
-    save(key,JSON.stringify(recent))
-    const hit = bits.includes('1')
-    ritual.reveal(hit)
-    chime(hit?[523,659,784,1046,1318]:[293,220])
-    lock(false)
-    cast.focus({preventScroll:true})
+  label('施法中',count===1?'':'× 1,000','casting')
+  chime([220,330,440,554,660,880],ritual.speed)
+  ritual.charge(delay, power, async () => {
+    ledger.reveal(result)
+    updateBalance()
+    const hit = hits>0
+    if (hit) successBackdrop.reveal()
+    chime(hit?[523,659,784,1046,1318]:[293,220],ritual.speed)
     if (bits.length===1) {
-      const title = hit?'命中':'未命中'
-      label(title,'再施法',hit?'win':'lose')
-      cast.setAttribute('aria-label',title+'，再施法一次')
-      get('live').textContent = title
+      const title = hit?'成功':'失敗'
+      label(title,hit?'+'+amount(refund):'',hit?'win single-result':'lose single-result')
+      get('live').textContent = title+'，消耗 '+amount(cost)+' 法力，回補 '+amount(refund)
+      if (automatic && ledger.mana.balance < ledger.cost(1)) {
+        setAutoCasting(false)
+        autoButton.disabled = true
+        get('live').textContent += '。法力不足，自動施法已停止'
+      }
     } else {
-      ready()
-      showBatch(bits,false)
-      get('live').textContent = '命中 '+hitCount(bits)+' 次，實際命中率 '+percent(bits)
+      label(String(hits),'次成功',hit?'win':'lose')
+      get('batch-mana').textContent = '消耗 '+amount(cost)+' 法力 · 回補 '+amount(refund)
+      get('live').textContent = '成功 '+hits+' 次，實際成功率 '+percent(bits)
     }
-  },delay)
+    for (const [phase,seconds] of Object.entries(gameSettings.current.resultTiming)) {
+      cast.style.setProperty('--result-'+phase,seconds+'s')
+    }
+    const effectsFinished = ritual.reveal(hit,automatic || bits.length>1)
+    const resultAnimations = cast.getAnimations({subtree:true})
+      .filter(animation=>animation.animationName?.startsWith('result-'))
+    await Promise.allSettled(resultAnimations.map(animation=>animation.finished))
+    readyLabel()
+    await effectsFinished
+    lock(false)
+    updateMana()
+    if (autoCasting) {
+      castSpell()
+    } else if (!automatic) {
+      cast.focus({preventScroll:true})
+      if (bits.length>1) showBatch(bits,false)
+    }
+  })
 }
+cast.onclick = castSpell
 
 </script>
 </body>
