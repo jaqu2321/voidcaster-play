@@ -92,7 +92,8 @@
     .readout dd {margin: 4px 0 0; font-size: clamp(1.12rem,2.8vw,1.65rem); font-weight: 650; line-height: 1.2}
     .calculator .threshold {margin-top: 14px; font-size: .85rem}
     #gallery {position: relative; isolation: isolate; padding-bottom: clamp(24px,4vw,44px)}
-    #gallery::before {content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: url("assets/showcase-casting.png") right 4% center / auto 112% no-repeat; opacity: .56; mask-image: radial-gradient(ellipse at 67% 51%,#000 26%,#000b 51%,transparent 81%),linear-gradient(90deg,transparent 36%,#000 48% 85%,transparent 97%); mask-composite: intersect}
+    #gallery::before {content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(180deg,#0b0817a6,#0b08175c 23%,transparent 39% 71%,#0b0817a6 91%),url("assets/showcase-casting.png") right 4% center / auto 112% no-repeat; opacity: .70; mask-image: radial-gradient(ellipse at 67% 51%,#000 26%,#000b 51%,transparent 81%),linear-gradient(90deg,transparent 36%,#000 48% 85%,transparent 97%); mask-composite: intersect}
+    #gallery :is(.section-head,.art-caption) {text-shadow: 0 1px 5px var(--ink)}
     .art-carousel {width: calc(200% / 3); margin-inline: auto}
     .art-stage {--card-width: min(49%,calc(70rem / 3)); position: relative; isolation: isolate; display: grid; place-items: center; padding-block: clamp(14px,2.7vw,30px); background: radial-gradient(ellipse at center,#35204670,transparent 72%); touch-action: pan-y pinch-zoom}
     .art-stage::before {content: ""; width: var(--card-width); aspect-ratio: 5 / 4}
@@ -123,7 +124,7 @@
     @media(max-width:800px) {
       .lab-layout {grid-template-columns: 1fr}
       .play-notes {grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px}
-      #gallery::before {background-position: center; background-size: auto 100%; opacity: .44; mask-image: radial-gradient(ellipse at center,#000 20%,#000b 49%,transparent 78%)}
+      #gallery::before {background-position: center; background-size: auto 100%; opacity: .56; mask-image: radial-gradient(ellipse at center,#000 20%,#000b 49%,transparent 78%)}
       .art-stage {--card-width: min(65%,calc(58rem / 3))}
       .art-card[data-offset="-2"],.art-card[data-offset="2"] {display: none}
       .art-card[data-offset="-1"] {--shift: -43%}
