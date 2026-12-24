@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0817">
+  <meta name="description" content="試玩 VoidCaster 星幕秘儀，探索多層法陣、星幕背景與自動金弦，並試算法力的消耗與返還。">
+  <title>VoidCaster · 星幕秘儀｜遊戲介紹與試玩</title>
+  <link rel="icon" href="assets/star.svg" type="image/svg+xml">
+  <style>
+    @font-face {
+      font-family: Cinzel;
+      src: url("assets/Cinzel.ttf") format("truetype");
+      font-display: swap;
+      font-weight: 400 900;
+    }
+    :root {
+      color-scheme: dark;
+      --ink: #0b0817;
+      --panel: #151021;
+      --text: #f4edff;
+      --muted: #c0b6cd;
+      --gold: #eac78b;
+      --line: #594764;
+      --display: Cinzel,"Times New Roman",serif;
+    }
+    * {box-sizing: border-box}
+    html {scroll-behavior: smooth}
+    body {margin: 0; background: var(--ink); color: var(--text); font: 16px/1.7 system-ui,sans-serif}
+    img {display: block; max-width: 100%}
+    a {color: inherit; text-decoration: none}
+    button, input {font: inherit}
+    button {color: inherit; cursor: pointer}
+    :focus-visible {outline: 2px solid var(--gold); outline-offset: 4px}
+    section[id] {scroll-margin-top: 84px}
+    h1,h2,h3,p,figure {margin: 0}
+    h2 {font-size: clamp(1.65rem,3.6vw,2.6rem); line-height: 1.32; font-weight: 620}
+    h3 {font-size: 1.12rem; line-height: 1.4}
+    .wrap {width: min(100% - 48px,1160px); margin-inline: auto}
+    .topbar {position: sticky; top: 0; z-index: 2; background: #0b0817f5; border-bottom: 1px solid #634e664d}
+    .nav {display: flex; min-height: 65px; align-items: center; justify-content: space-between; gap: 14px}
+    .brand {display: inline-flex; align-items: center; gap: .5em; color: var(--gold); font: 600 1.05rem var(--display)}
+    .brand img {width: 18px}
+    .nav-links {display: flex; align-items: center; gap: clamp(12px,3vw,34px); color: var(--muted); font-size: .88rem}
+    .nav-links a:hover,.text-link:hover {color: #ffdf9f}
+    .hero {position: relative; isolation: isolate; display: grid; align-items: center; min-height: clamp(480px,70svh,680px); overflow: hidden; border-bottom: 1px solid #634e665d}
+    .hero::after {content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg,#0b0817 5%,#0b0817f2 29%,#0b081780 48%,transparent 70%),linear-gradient(0deg,#0b0817 0%,transparent 28%)}
+    .hero-art {position: absolute; z-index: -2; inset: 0 0 0 auto; width: 73%; height: 100%; object-fit: cover; object-position: center 33%}
+    .hero-copy {padding-block: 70px}
+    .hero h1 {color: #fff4dc; font: 570 clamp(2.5rem,7.1vw,6.25rem)/1.02 var(--display); letter-spacing: -.045em}
+    .subtitle {margin: 14px 0 20px; color: var(--gold); font-size: clamp(1.05rem,2.4vw,1.55rem); letter-spacing: .38em}
+    .hero-summary {max-width: 29rem; color: #e1d6eb; font-size: clamp(.98rem,1.6vw,1.14rem)}
+    .actions {display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px}
+    .button {display: inline-flex; align-items: center; gap: .65em; justify-content: center; min-height: 44px; padding: 8px 18px; border: 1px solid var(--line); border-radius: 5px; font-weight: 600}
+    .button:hover {border-color: var(--gold)}
+    .button.primary {background: var(--gold); border-color: var(--gold); color: #211629}
+    .button.primary:hover {background: #ffda9c}
+    .section {padding-block: clamp(48px,7vw,90px)}
+    .section-head {display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 24px}
+    .section-head p {margin-top: 8px; max-width: 38rem; color: var(--muted)}
+    .text-link {color: var(--gold); white-space: nowrap}
+    .play-layout {display: grid; grid-template-columns: minmax(0,1fr) minmax(220px,285px); align-items: start; gap: 25px}
+    .game-frame {display: block; width: 100%; height: clamp(490px,70svh,690px); border: 1px solid #685275; border-radius: 8px; background: #070517}
+    .play-notes {border-top: 1px solid var(--line); margin: 0; padding: 0; list-style: none}
+    .play-notes li {padding: 17px 0; border-bottom: 1px solid var(--line)}
+    .play-notes strong {display: block; color: var(--gold)}
+    .play-notes p {margin-top: 5px; color: var(--muted); font-size: .91rem}
+    .feature-section {background: #100c1d; border-block: 1px solid #634e665d}
+    .features {display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px}
+    .feature {padding: 21px; border: 1px solid #654f725e; border-radius: 8px; background: #191125}
+    .feature .metric {display: block; margin-bottom: 10px; color: var(--gold); font: 550 1.8rem/1 var(--display)}
+    .feature p {margin-top: 9px; color: var(--muted); font-size: .92rem}
+    .lab-layout {display: grid; align-items: start; grid-template-columns: .8fr 1.2fr; gap: clamp(24px,5.5vw,78px)}
+    .lab-layout h2 {margin-bottom: 14px}
+    .lab-layout p {color: var(--muted)}
+    .lab-layout p + p {margin-top: 12px}
+    .calculator {padding: clamp(17px,3vw,26px); border: 1px solid var(--line); border-radius: 8px; background: var(--panel)}
+    .calculator fieldset {margin: 0 0 18px; padding: 0; border: 0; min-width: 0}
+    .calculator legend,.slider-label {font-weight: 650}
+    .multiplier {display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 6px; margin-top: 8px}
+    .multiplier label {position: relative; text-align: center}
+    .multiplier input {position: absolute; inset: 0; opacity: 0; margin: 0; width: 100%; cursor: pointer}
+    .multiplier span {display: block; padding: 5px 2px; border: 1px solid var(--line); border-radius: 4px; color: var(--muted)}
+    .multiplier input:checked + span {background: #342247; border-color: var(--gold); color: var(--gold)}
+    .multiplier input:focus-visible + span {outline: 2px solid var(--gold); outline-offset: 3px}
+    .slider-label {display: flex; justify-content: space-between; gap: 10px}
+    output {color: var(--gold); font-variant-numeric: tabular-nums}
+    input[type="range"] {width: 100%; min-height: 30px; margin: 3px 0 9px; accent-color: var(--gold)}
+    .readout {display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; margin: 0; padding-top: 15px; border-top: 1px solid var(--line)}
+    .readout dt {color: var(--muted); font-size: .81rem}
+    .readout dd {margin: 4px 0 0; font-size: clamp(1.12rem,2.8vw,1.65rem); font-weight: 650; line-height: 1.2}
+    .calculator .threshold {margin-top: 14px; font-size: .85rem}
+    .gallery {display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px}
+    .gallery button {display: grid; overflow: hidden; padding: 0; text-align: left; border: 1px solid #654f72a6; border-radius: 8px; background: var(--panel)}
+    .gallery button:hover {border-color: var(--gold)}
+    .gallery img {width: 100%; aspect-ratio: 1.24; object-fit: cover; object-position: center 36%}
+    .gallery span {display: block; padding: 11px 13px}
+    dialog {padding: 12px; max-width: min(92vw,980px); width: 100%; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--text)}
+    dialog::backdrop {background: #040209dc}
+    .dialog-bar {display: flex; align-items: center; justify-content: space-between; padding: 3px 3px 10px}
+    .dialog-bar button {background: transparent; border: 1px solid var(--line); padding: 3px 10px; border-radius: 4px}
+    dialog img {width: 100%; max-height: 77svh; object-fit: contain}
+    footer {padding: 22px 0 34px; display: flex; justify-content: space-between; align-items: center; gap: 14px; border-top: 1px solid var(--line)}
+    @media(max-width:800px) {
+      .play-layout,.lab-layout {grid-template-columns: 1fr}
+      .play-notes {display: grid; grid-template-columns: repeat(3,1fr); gap: 12px}
+      .gallery {grid-template-columns: repeat(2,minmax(0,1fr))}
+      .hero-art {width: 100%; object-position: 65% 34%}
+      .hero::after {background: linear-gradient(90deg,#0b0817ed,#0b081780 54%,#0b08172b),linear-gradient(0deg,#0b0817 0%,transparent 45%)}
+    }
+    @media(max-width:520px) {
+      .wrap {width: calc(100% - 28px)}
+      .nav {flex-wrap: wrap; justify-content: space-between; padding-block: 9px; gap: 5px}
+      .nav-links {gap: 11px; font-size: .78rem}
+      .hero {min-height: 525px; align-items: end}
+      .hero-art {height: 90%; object-position: 53% 18%}
+      .hero::after {background: linear-gradient(0deg,#0b0817 6%,#0b0817da 33%,#0b081750 68%,transparent)}
+      .hero-copy {padding-block: 20px 36px}
+      .subtitle {margin-block: 9px 15px}
+      .actions {margin-top: 18px}
+      .section-head {align-items: start; flex-direction: column; gap: 8px}
+      .features,.play-notes {grid-template-columns: 1fr; gap: 8px}
+      .play-notes li {padding-block: 11px}
+      .game-frame {height: max(480px,70svh)}
+    }
+    @media(prefers-reduced-motion:reduce) {html {scroll-behavior: auto}}
+  </style>
+</head>
+<body id="top">
+  <header class="topbar">
+    <nav class="wrap nav" aria-label="介紹頁導覽">
+      <a class="brand" href="#top"><img src="assets/star.svg" alt="">VoidCaster</a>
+      <div class="nav-links">
+        <a href="#play">試玩</a>
+        <a href="#features">亮點</a>
+        <a href="#lab">試算</a>
+        <a href="#gallery">圖鑑</a>
+      </div>
+    </nav>
+  </header>
+  <main>
+    <section class="hero" aria-labelledby="title">
+      <img class="hero-art" src="assets/success/astral-caster.webp" width="1120" height="896" fetchpriority="high" alt="">
+      <div class="wrap hero-copy">
+        <h1 id="title">VoidCaster</h1>
+        <p class="subtitle">星幕秘儀</p>
+        <p class="hero-summary">點亮法球，讓四層法陣在星空中展開。你可以一發一發施法，也能開啟自動施法，在決定返還倍率的同時，看法力如何消耗與回補。</p>
+        <div class="actions">
+          <a class="button primary" href="#play">立即試玩 <span aria-hidden="true">↓</span></a>
+          <a class="button" href="#features">探索亮點</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap section" id="play">
+      <div class="section-head">
+        <div><h2>在星幕中施法</h2><p>點中央法球開始。想觀察不同的施法節奏，可以切換自動施法或調整倍速。</p></div>
+        <a class="text-link" href="index.html">開啟完整遊戲 <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="play-layout">
+        <iframe class="game-frame" title="VoidCaster 遊戲試玩" src="index.html" loading="lazy"></iframe>
+        <ul class="play-notes">
+          <li><strong>中央法球</strong><p>每一發都依成功率獨立判定。成功時返還法力，並換上一幅星幕背景。</p></li>
+          <li><strong>自動施法與倍速</strong><p>開啟自動施法連續施放，再用下方的 1～6 倍速控制動畫節奏。</p></li>
+          <li><strong>施法紀錄</strong><p>透過右上角的紀錄按鈕，回看這個瀏覽器最近的施法結果。</p></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section feature-section" id="features">
+      <div class="wrap">
+        <div class="section-head"><div><h2>玩法亮點</h2><p>倍率決定法力收支，畫面則由層疊的法陣、爆光和星幕共同構成。</p></div></div>
+        <div class="features">
+          <article class="feature">
+            <span class="metric">1–6×</span>
+            <h3>選擇投入與返還</h3>
+            <p>每次先支付基礎消耗乘上倍率。成功時再按同一倍率放大返還，失敗則扣除本次投入。</p>
+          </article>
+          <article class="feature">
+            <span class="metric">4 層</span>
+            <h3>看法陣逐層展開</h3>
+            <p>輪廓、符文、內圈和最外層圖案組成法陣，施法時搭配火焰和從中心擴散的 NOVA 光波。</p>
+          </article>
+          <article class="feature">
+            <span class="metric">21 幅</span>
+            <h3>成功揭曉下一幅星幕</h3>
+            <p>從金色星盤、日蝕到月下海面，每次成功後都會換一幅背景，讓法陣在不同的星幕前展開。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap section lab-layout" id="lab">
+      <div>
+        <h2>試算法力收支</h2>
+        <p>以下用基礎消耗 100 法力示範。只要改變成功率或倍率，就能看到單次投入、成功返還與平均淨變動。</p>
+        <p>本機 DEBUG 另可用相同規則試算 2～10,000 次施法，查看成功次數和總收支，試算過程不會扣除遊戲法力。</p>
+      </div>
+      <form class="calculator" id="calculator">
+        <fieldset>
+          <legend>返還倍率</legend>
+          <div class="multiplier">
+            <label><input type="radio" name="power" value="1"><span>1×</span></label>
+            <label><input type="radio" name="power" value="2"><span>2×</span></label>
+            <label><input type="radio" name="power" value="3" checked><span>3×</span></label>
+            <label><input type="radio" name="power" value="4"><span>4×</span></label>
+            <label><input type="radio" name="power" value="5"><span>5×</span></label>
+            <label><input type="radio" name="power" value="6"><span>6×</span></label>
+          </div>
+        </fieldset>
+        <label class="slider-label" for="rate">成功率 <output id="rate-value" for="rate">10%</output></label>
+        <input id="rate" type="range" name="rate" min="0" max="100" step="1" value="10">
+        <dl class="readout">
+          <div><dt>本次消耗</dt><dd><output id="cost">300</output></dd></div>
+          <div><dt>成功返還</dt><dd><output id="refund">900</output></dd></div>
+          <div><dt>平均淨變動</dt><dd><output id="net">−210</output></dd></div>
+        </dl>
+        <p class="threshold">收支平衡的成功率約為 <output id="threshold">33.3%</output>。</p>
+      </form>
+    </section>
+
+    <section class="section feature-section" id="gallery">
+      <div class="wrap">
+        <div class="section-head"><div><h2>成功背景圖鑑</h2><p>這四幅圖都能在遊戲裡遇到。點選可查看全圖。</p></div></div>
+        <div class="gallery">
+          <button type="button" aria-haspopup="dialog"><img src="assets/success/golden-astrolabe.webp" width="1120" height="896" loading="lazy" alt="金色黃道星盤與紫色星雲"><span>黃道金盤</span></button>
+          <button type="button" aria-haspopup="dialog"><img src="assets/success/phoenix-seal.webp" width="1120" height="896" loading="lazy" alt="星環中展開雙翼的金色鳳凰"><span>不死鳥印</span></button>
+          <button type="button" aria-haspopup="dialog"><img src="assets/success/lunar-reliquary.webp" width="1120" height="896" loading="lazy" alt="紫色月牙與金色蝕環"><span>月蝕聖匣</span></button>
+          <button type="button" aria-haspopup="dialog"><img src="assets/success/moonlit-tide.webp" width="1120" height="896" loading="lazy" alt="滿月映在深藍海潮上的金色月光"><span>月光潮汐</span></button>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <a class="brand" href="#top"><img src="assets/star.svg" alt="">VoidCaster</a>
+    <a class="text-link" href="#top">回到頁首 ↑</a>
+  </footer>
+  <dialog id="art-viewer" aria-labelledby="art-title">
+    <form method="dialog" class="dialog-bar">
+      <strong id="art-title"></strong>
+      <button>關閉</button>
+    </form>
+    <img alt="">
+  </dialog>
+  <script>
+    'use strict'
+
+    const calculator = document.getElementById('calculator')
+    const rate = document.getElementById('rate')
+    const decimal = new Intl.NumberFormat('zh-Hant',{maximumFractionDigits:2})
+    const signed = new Intl.NumberFormat('zh-Hant',{maximumFractionDigits:2,signDisplay:'exceptZero'})
+
+    function calculate() {
+      const power = Number(calculator.elements.power.value)
+      const chance = rate.valueAsNumber
+      const cost = 100*power
+      const refund = cost*power
+      document.getElementById('rate-value').value = chance+'%'
+      document.getElementById('cost').value = decimal.format(cost)
+      document.getElementById('refund').value = decimal.format(refund)
+      document.getElementById('net').value = signed.format(refund*chance/100-cost)
+      document.getElementById('threshold').value = decimal.format(100/power)+'%'
+    }
+
+    calculator.addEventListener('input',calculate)
+    calculate()
+
+    const viewer = document.getElementById('art-viewer')
+    const fullArt = viewer.querySelector('img')
+    document.querySelector('.gallery').addEventListener('click',event=>{
+      const button = event.target.closest('button')
+      if (!button) return
+      const thumbnail = button.querySelector('img')
+      fullArt.src = thumbnail.src
+      fullArt.alt = thumbnail.alt
+      document.getElementById('art-title').textContent = button.querySelector('span').textContent
+      viewer.showModal()
+    })
+  </script>
+</body>
+</html>
