@@ -59,10 +59,9 @@
     .section-head {display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 24px}
     .section-head p {margin-top: 8px; max-width: 38rem; color: var(--muted)}
     .text-link {color: var(--gold); white-space: nowrap}
-    .play-layout {display: grid; grid-template-columns: minmax(0,1fr) minmax(220px,285px); align-items: start; gap: 25px}
     .game-frame {display: block; width: 100%; height: clamp(490px,70svh,690px); border: 1px solid #685275; border-radius: 8px; background: #070517}
-    .play-notes {border-top: 1px solid var(--line); margin: 0; padding: 0; list-style: none}
-    .play-notes li {padding: 17px 0; border-bottom: 1px solid var(--line)}
+    .play-notes {display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 20px; margin: 0 0 28px; padding: 0; list-style: none}
+    .play-notes li {padding-top: 12px; border-top: 1px solid var(--line)}
     .play-notes strong {display: block; color: var(--gold)}
     .play-notes p {margin-top: 5px; color: var(--muted); font-size: .91rem}
     .feature-section {background: #100c1d; border-block: 1px solid #634e665d}
@@ -102,8 +101,8 @@
     dialog img {width: 100%; max-height: 77svh; object-fit: contain}
     footer {padding: 22px 0 34px; display: flex; justify-content: space-between; align-items: center; gap: 14px; border-top: 1px solid var(--line)}
     @media(max-width:800px) {
-      .play-layout,.lab-layout {grid-template-columns: 1fr}
-      .play-notes {display: grid; grid-template-columns: repeat(3,1fr); gap: 12px}
+      .lab-layout {grid-template-columns: 1fr}
+      .play-notes {grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px}
       .gallery {grid-template-columns: repeat(2,minmax(0,1fr))}
       .hero-art {width: 100%; object-position: 65% 34%}
       .hero::after {background: linear-gradient(90deg,#0b0817ed,#0b081780 54%,#0b08172b),linear-gradient(0deg,#0b0817 0%,transparent 45%)}
@@ -119,8 +118,7 @@
       .subtitle {margin-block: 9px 15px}
       .actions {margin-top: 18px}
       .section-head {align-items: start; flex-direction: column; gap: 8px}
-      .features,.play-notes {grid-template-columns: 1fr; gap: 8px}
-      .play-notes li {padding-block: 11px}
+      .features {grid-template-columns: 1fr; gap: 8px}
       .game-frame {height: max(480px,70svh)}
     }
     @media(prefers-reduced-motion:reduce) {html {scroll-behavior: auto}}
@@ -152,20 +150,17 @@
       </div>
     </section>
 
-    <section class="wrap section" id="play">
+    <section class="wrap section" id="play" aria-labelledby="play-title">
+      <ul class="play-notes" aria-label="玩法提示">
+        <li><strong>中央法球</strong><p>每一發都依成功率獨立判定。成功時返還法力，並換上一幅星幕背景。</p></li>
+        <li><strong>自動施法與倍速</strong><p>開啟自動施法連續施放，再用下方的 1～6 倍速控制動畫節奏。</p></li>
+        <li><strong>金線與金圈</strong><p>點擊法球以外的星幕，或開啟右上角的「自動金弦」。</p></li>
+        <li><strong>施法紀錄</strong><p>透過右上角的紀錄按鈕，回看這個瀏覽器最近的施法結果。</p></li>
+      </ul>
       <div class="section-head">
-        <div><h2>在星幕中施法</h2><p>點中央法球開始。想觀察不同的施法節奏，可以切換自動施法或調整倍速。</p></div>
-        <a class="text-link" href="index.html">開啟完整遊戲 <span aria-hidden="true">↗</span></a>
+        <div><h2 id="play-title">在星幕中施法</h2><p>點中央法球開始。想觀察不同的施法節奏，可以切換自動施法或調整倍速。</p></div>
       </div>
-      <div class="play-layout">
-        <iframe class="game-frame" title="VoidCaster 遊戲試玩" src="index.html" loading="lazy"></iframe>
-        <ul class="play-notes">
-          <li><strong>中央法球</strong><p>每一發都依成功率獨立判定。成功時返還法力，並換上一幅星幕背景。</p></li>
-          <li><strong>自動施法與倍速</strong><p>開啟自動施法連續施放，再用下方的 1～6 倍速控制動畫節奏。</p></li>
-          <li><strong>金線與金圈</strong><p>點擊法球以外的星幕，或開啟右上角的「自動金弦」。</p></li>
-          <li><strong>施法紀錄</strong><p>透過右上角的紀錄按鈕，回看這個瀏覽器最近的施法結果。</p></li>
-        </ul>
-      </div>
+      <iframe class="game-frame" title="VoidCaster 遊戲試玩" src="index.html" loading="lazy"></iframe>
     </section>
 
     <section class="section feature-section" id="features">
