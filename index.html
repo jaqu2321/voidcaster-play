@@ -17,8 +17,6 @@
   --gold: #f5d698;
   --paper: #fff2cd;
   --serif: Cinzel, "Noto Serif TC", "Songti TC", "PMingLiU", serif;
-  --height: 100svh;
-  --size: min(102vw, 65svh, 760px);
 }
 * {box-sizing: border-box}
 body {
@@ -28,47 +26,76 @@ body {
   font-family: var(--serif);
   user-select: none;
 }
-.defs, .sr {position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)}
+.defs, .sr {position: absolute; top: 0; left: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)}
 #sky,#seal-sides,#nova-effects {position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none}
 #nova-effects {mix-blend-mode:plus-lighter}
 button {font: inherit; background: none; border: 0; color: inherit; padding: 0; touch-action: manipulation; cursor: pointer; -webkit-tap-highlight-color: transparent}
 button:focus-visible, .list:focus-visible {outline: 2px solid white; outline-offset: 4px}
 button:disabled {cursor: wait}
 main {
+  --play-height: 100svh;
   position: relative;
-  min-height: var(--height);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-evenly;
+  min-height: var(--play-height);
+  display: grid;
+  place-items: center;
   overflow: hidden;
-  padding: 3svh 0 4svh;
-  gap: 0;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+#playfield {
+  --available-height: calc(var(--play-height) - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  --spell-drop: .04;
+  --footer-edge: 1.11;
+  --hud-shift: min(50px,5.556cqw);
+  --tool-top: 1.5%;
+  --tool-height: max(28px,4.89cqw);
+  --choices-offset: 9.111cqw;
+  --choices-height: max(28px,5.51cqw);
+  --speed-height: max(25px,4.89cqw);
+  --speed-offset: max(18.222cqw,calc(var(--choices-offset) + (var(--choices-height) + var(--speed-height)) / 2 + 3px));
+  position: relative;
+  /* Fit the centered playfield with enough room for the footer to extend past it. */
+  width: min(100%,calc((var(--available-height) - 4px) / (2 * var(--footer-edge) - 1)),1170px);
+  aspect-ratio: 1;
+  container-type: inline-size;
 }
 #success-backdrop {
-  position: absolute; inset: 15.5% 0 3%; margin-inline: auto;
-  width: min(100%,98svh,1020px); display: grid; place-items: center;
+  position: absolute; display: grid; place-items: center;
   grid-template: minmax(0,1fr) / minmax(0,1fr); overflow: hidden; pointer-events: none;
   opacity: var(--background-opacity); isolation: isolate;
   mask-image: radial-gradient(ellipse closest-side,#000 75%,transparent 100%);
 }
 #success-backdrop img {
   grid-area: 1 / 1; width: 100%; max-height: 100%; object-fit: contain;
+  object-position: center calc(50% + var(--background-drop) / max(.01,var(--background-scale)));
   scale: var(--background-scale); opacity: 0; mix-blend-mode: plus-lighter;
   mask-image: radial-gradient(ellipse closest-side,#000 44%,#000e 61%,transparent 100%);
 }
 #success-backdrop img.visible {opacity: 1}
 #success-backdrop .lunar-reliquary {
-  position: absolute; height: auto; max-height: none;
+  position: absolute; left: 50%; top: var(--lunar-anchor); width: var(--lunar-width); height: auto; max-height: none;
   /* Center of the eclipse rim in the source image. */
   translate: -50.18% -31.42%; transform-origin: 50.18% 31.42%;
 }
-header, footer {position: relative; text-align: center; z-index: 1}
-footer {transform: scale(.8)}
+#gold-lines {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+header, footer {position: absolute; left: 50%; translate: -50% 0; text-align: center; z-index: 1}
+header {
+  top: max(calc(10.8% - var(--hud-shift)),min(10.8%,calc(var(--tool-top) + var(--tool-height) + 2px)));
+}
+footer {
+  --footer-top: calc(100% * var(--footer-edge) - var(--speed-offset) - var(--speed-height) / 2);
+  top: min(var(--footer-top),max(73.333%,var(--corner-limit,100%)));
+  width: min(100%,max(204px,48.889%));
+}
+@container (max-width:360px) {
+  footer:has(+ #mana-bar > button:not([hidden])) {
+    --corner-limit: calc(98.5% - var(--tool-height) - var(--choices-offset) - var(--choices-height) / 2 - 2px);
+  }
+}
+footer > * {position: absolute; left: 50%; translate: -50% -50%}
 h1 {
   margin: 0;
   font-weight: 500;
-  font-size: min(10vw, 6.8svh, 76px);
+  font-size: 6.8cqw;
   line-height: 1.24;
   letter-spacing: .105em;
   padding-left: .105em;
@@ -85,20 +112,27 @@ h1 {
   clip-path: polygon(0 46%,84% 46%,91% 0,100% 50%,91% 100%,84% 54%,0 54%);
 }
 .ornament::after {transform: scaleX(-1)}
-.tools {display: flex; gap: 12px; position: absolute; z-index: 3; right: max(18px,3vw); top: max(18px,3svh)}
+header .ornament {font-size: max(10px,1.8cqw)}
+.tools {display: flex; gap: max(4px,1.33cqw); position: absolute; z-index: 3; right: 3%; top: var(--tool-top)}
 .tools button,#close,#effects-mode {
   display: grid; place-items: center; width: 44px; height: 44px;
   color: #ecd5aa; background: #0e0b21a8; border: 1px solid #dcbf8069; border-radius: 50%;
 }
-#effects-mode {display:block;width:auto;padding-inline:10px;border-radius:24px;font:13px system-ui;cursor:pointer}
+.tools button,#effects-mode {width:max(28px,4.89cqw);height:var(--tool-height)}
+.tools #auto-effects {width:auto;padding-inline:max(6px,1.11cqw);border-radius:24px;font:max(11px,1.44cqw) system-ui;white-space:nowrap}
+.tools #auto-effects[aria-pressed=true] {color:#fff4c6;background:#382650;border-color:var(--gold)}
+#effects-mode {display:block;width:auto;padding-inline:max(5px,1.11cqw);border-radius:24px;font:max(11px,1.44cqw) system-ui;cursor:pointer}
 #effects-mode:disabled {opacity:.65;cursor:wait}
 .tools svg,#close svg {width: 22px; height: 22px; stroke: currentColor; stroke-width: 1.5; fill: none; stroke-linecap: round; stroke-linejoin: round}
+.tools svg {width:max(15px,2.44cqw);height:max(15px,2.44cqw)}
 .tools button:hover,#effects-mode:enabled:hover,#close:hover,#back:hover,#speed:hover {color: #fff4c6; background-color: #382650; border-color: var(--gold)}
 #sound[aria-pressed=true] .mute,#sound[aria-pressed=false] .wave {display: none}
 #stage {
   --orb-width:36%; --orb-scale:.8;
-  width: var(--size); height: var(--size); position: relative; display: grid; place-items: center;
-  margin-block:calc(var(--size)*-.07);
+  /* At 900px the stage is 585px before its .8 transform, and the art fits the playfield. */
+  width: 65%; aspect-ratio: 1;
+  position: absolute; left: 50%; top: calc(46.8% + 100% * var(--spell-drop)); translate: -50% -50%;
+  display: grid; place-items: center; container-type: inline-size;
   transform: scale(.8);
 }
 #seal,#seal-gpu {
@@ -106,22 +140,19 @@ h1 {
 }
 #seal.active,#seal-gpu:not([hidden]) {opacity:1}
 #speed {
-  margin:clamp(10px,1.6svh,16px) auto 0;
-  display: flex; align-items: center; justify-content: center; gap: 8px;
-  width: 96px; height: 55px; border: 1px solid #dcbf8099; border-radius: 32px;
-  color: var(--gold); background: #150e2cdd; font: 600 21px Cinzel,serif;
+  top:var(--speed-offset);
+  display: flex; align-items: center; justify-content: center; gap: max(3px,.71cqw);
+  width: max(49px,8.53cqw); height: var(--speed-height); border: 1px solid #dcbf8099; border-radius: 32px;
+  color: var(--gold); background: #150e2cdd; font: 600 max(12px,1.87cqw) Cinzel,serif;
 }
-#speed svg {width: 24px; height: 24px; fill: currentColor}
+#speed svg {width: max(13px,2.13cqw); height: max(13px,2.13cqw); fill: currentColor}
 #speed:active {transform: scale(.95)}
-@media(max-width:480px), (max-height:600px) {
-  #speed {width:84px;height:46px;gap:5px}
-}
 #cast {
   position: absolute; width: var(--orb-width); aspect-ratio: 1; border-radius: 50%;
   scale: var(--orb-scale);
   --orb-idle-color:#8a40ff;
   --cast-title-y:57%;
-  --cast-title-size:calc(var(--size)*.064);
+  --cast-title-size:6.4cqw;
   --result-fade-start:calc(var(--result-in) + var(--result-hold));
   background:
     radial-gradient(ellipse at 50% 116%, #fff9de 1%, #f6bdff 10%, #a34bff99 20%, transparent 45%),
@@ -162,7 +193,7 @@ h1 {
 #action {
   top:calc(var(--cast-title-y) + var(--cast-title-size)*.575 + 6px);
   translate:-50% 0;
-  font-family:Cinzel,serif;font-size:max(12.5px,calc(var(--size)*.023));font-weight:600;
+  font-family:Cinzel,serif;font-size:max(12.5px,2.3cqw);font-weight:600;
   letter-spacing:.28em;padding-left:.28em;
 }
 #action:empty {display:none}
@@ -180,7 +211,7 @@ h1 {
 #cast.win {--result-color:#ffb12b}
 #cast.lose {--result-color:#8692a9}
 #cast:is(.win,.lose) {
-  --cast-title-size:calc(var(--size)*.084);
+  --cast-title-size:8.4cqw;
   --result-duration:calc(var(--result-fade-start) + var(--result-out));
   --result-subtitle-delay:calc(var(--result-in)*.28);
   --result-subtitle-in:calc(var(--result-in) - var(--result-subtitle-delay));
@@ -192,7 +223,7 @@ h1 {
 }
 #cast.single-result {
   overflow:visible;
-  --cast-title-size:min(calc(var(--size)*.084*var(--result-size,1)),40vw,28svh);
+  --cast-title-size:min(calc(8.4cqw*var(--result-size,1)),40vw,28svh);
 }
 #cast.single-result #answer {
   text-shadow:0 2px 6px #120b22,0 0 16px #140a29;
@@ -211,31 +242,32 @@ h1 {
 @keyframes result-fade-out {from{opacity:1}to{opacity:0}}
 #mana-info {
   display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto;align-items:center;
-  width:min(116vw,550px);margin-bottom:1.9svh;
-  color:#e9dcc9;font:16px/1.25 system-ui;font-variant-numeric:tabular-nums;
+  top:calc(var(--choices-offset) - var(--choices-height) / 2 - 3px);translate:-50% -100%;
+  width:min(100cqw,max(100%,240px));
+  color:#e9dcc9;font:max(10px,1.42cqw)/1.25 system-ui;font-variant-numeric:tabular-nums;
 }
-#mana-info > span {display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 8px;padding:0 8px}
-#mana-info > span b {font-size:21px;font-weight:500;overflow-wrap:anywhere;max-width:100%}
+#mana-info > span {display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px .71cqw;padding:0 max(2px,.71cqw)}
+#mana-info > span b {font-size:max(10px,1.87cqw);font-weight:500;overflow-wrap:anywhere;max-width:100%}
 #mana {color:#96eaff;text-shadow:0 0 12px #5ccaff73}
 #cost-line {border-left:1px solid #dcbf8069}
 #cost {color:var(--gold)}
 #cost-line.short,#cost-line.short b {color:#ff938f}
 .choices {
-  margin-inline:auto;
-  display:flex; width:min(112vw,520px); height:clamp(48px,6.7svh,62px);
-  border: 1px solid #96805d; padding: 4px; background:#0f091ed9;
+  top:var(--choices-offset);
+  display:flex; width:min(100%,max(194px,94.545%)); height:var(--choices-height);
+  border: 1px solid #96805d; padding: max(2px,.36cqw); background:#0f091ed9;
   border-radius: 40px; box-shadow: 0 4px 18px #060312, inset 0 0 16px #6f44ae33;
 }
 .choices button {
-  flex: 1; display:flex; justify-content:center; align-items:center; gap: .55em;
-  letter-spacing:.1em; color:#d7c8e8; font-size:clamp(15px,2svh,19px); border-radius:40px;
+  flex: 1; display:flex; justify-content:center; align-items:center; gap: .25em;
+  letter-spacing:.06em; color:#d7c8e8; font-size:max(11px,1.69cqw); border-radius:40px;
 }
 .choices button[aria-pressed=true] {color:#fff0c0; background:linear-gradient(#664578b0,#392053a8); box-shadow: inset 0 0 0 1px #f7da97,inset 0 0 18px #d7ae643d,0 0 14px #ebbb5730}
 #auto-cast:disabled {opacity:.5}
-.choices svg {height:1.4em;width:1.4em}
+.choices svg {height:1.15em;width:1.15em}
 @media(pointer:coarse) {
   .choices button {position:relative}
-  .choices button::after {content:"";position:absolute;inset:-9px 0}
+  .choices button::after {content:"";position:absolute;inset:-5px 0 -9px}
 }
 dialog {
   color:var(--paper); background:linear-gradient(150deg,#211536f5,#0c081cf7 64%,#1a0f2bef);
@@ -243,7 +275,7 @@ dialog {
   padding:28px clamp(16px,5vw,36px) 24px; border-radius:18px; text-align:center;
   box-shadow: 0 0 80px #8e4acf4f, inset 0 0 42px #a480e317;
 }
-dialog[open] {animation: appear .34s ease-out}
+dialog[open]:not(.simulation) {animation: appear .34s ease-out}
 dialog::backdrop {background:#0503169c; backdrop-filter:blur(6px)}
 #close {position:absolute;top:6px;right:6px;border:none;background:none}
 h2.ornament {font-size:20px;letter-spacing:.22em;margin:0 0 20px}
@@ -251,11 +283,12 @@ h2.ornament::before,h2.ornament::after {width:min(10vw,48px)}
 .metrics {display:grid;grid-template-columns:1fr 1fr;font-size:14px;letter-spacing:.12em;color:#ddceee}
 .metrics div+div {border-left:1px solid #bc8c5b6b}
 .metrics b {display:block;font-size:clamp(29px,7vw,40px);font-weight:500;letter-spacing:.02em;color:#ffe5a3;text-shadow:0 0 14px #ffb73b77}
-#stars {display:grid;grid-template-columns:repeat(40,1fr);gap:2px;padding:16px 0}
+#stars {display:grid;grid-template-columns:repeat(40,1fr);gap:2px;padding:16px 0;max-height:30svh;overflow:auto}
 #stars i {height:clamp(3px,.7svh,7px);position:relative}
 #stars i::before {content:"";position:absolute;inset:0;margin:auto;width:3px;height:3px;border-radius:50%;background:#615674}
 #stars .lit::before {background:#fff1be; width:100%; height:100%; clip-path:polygon(50% 0,64% 36%,100% 50%,64% 64%,50% 100%,36% 64%,0 50%,36% 36%); border-radius:0}
-.lit {filter:drop-shadow(0 0 3px #ffae30); animation: twinkle 2s ease-in-out infinite alternate}
+.lit {filter:drop-shadow(0 0 3px #ffae30)}
+dialog:not(.simulation) .lit:nth-child(-n+1000) {animation:twinkle 2s ease-in-out infinite alternate}
 .summary,.list {font:14px/1.6 system-ui,sans-serif;color:#ccbedc;font-variant-numeric:tabular-nums}
 .summary, .list li,.list button,.record {display:flex; align-items:center; justify-content:space-between}
 .summary {padding:4px 0 10px;flex-wrap:wrap;gap:4px}
@@ -269,29 +302,24 @@ h2.ornament::before,h2.ornament::after {width:min(10vw,48px)}
 #back {border:1px solid #c39f6b;border-radius:32px;min-height:44px;padding:8px 34px;margin-top:20px;color:var(--gold);letter-spacing:.12em}
 #batch-mana {margin-top:10px;color:#96eaff;font:14px system-ui}
 #mana-bar {
-  position:fixed;z-index:3;right:max(18px,3vw);bottom:max(18px,3svh,env(safe-area-inset-bottom));
-  display:flex;align-items:center;gap:12px;
+  position:absolute;z-index:3;right:3%;bottom:1.5%;
+  display:flex;align-items:center;gap:max(5px,1.33cqw);
 }
 body:has(#cost-line.short) #cast:disabled {cursor:not-allowed;filter:saturate(.35)}
 #power,#debug,#restart {
-  height:44px;border:1px solid #dcbf8069;border-radius:24px;
-  color:var(--gold);background:#0e0b21a8;letter-spacing:.12em;font-size:14px;
+  height:var(--tool-height);border:1px solid #dcbf8069;border-radius:24px;
+  color:var(--gold);background:#0e0b21a8;letter-spacing:.12em;font-size:max(11px,1.56cqw);
 }
-#debug,#restart {padding:0 18px;white-space:nowrap}
-#power {display:flex;align-items:center;height:38px;font-size:13px;letter-spacing:0;overflow:hidden}
-#power span {min-width:58px;text-align:center}
-#power b {font:600 14px system-ui}
-#power button {width:34px;height:100%;font:18px system-ui}
+#debug,#restart {padding:0 max(7px,2cqw);white-space:nowrap}
+#power {display:flex;align-items:center;height:max(25px,3.38cqw);font-size:max(10px,1.16cqw);letter-spacing:0;overflow:hidden}
+#power span {min-width:max(38px,5.16cqw);text-align:center}
+#power b {font:600 max(10px,1.24cqw) system-ui}
+#power button {width:max(22px,3.02cqw);height:100%;font:max(12px,1.6cqw) system-ui}
 #power button:focus-visible {outline-offset:-4px}
 #power button:enabled:hover {background:#382650}
 #power button:disabled {opacity:.35;cursor:default}
 body:has(#settings[open]) {--debug-width:clamp(270px,37vw,420px)}
-body:has(#settings[open]) main {
-  width:calc(100% - var(--debug-width) - 24px);
-  --size:min(calc((100vw - var(--debug-width) - 24px)*.9),65svh,760px);
-}
-body:has(#settings[open]) #mana-info {width:min(116vw,550px,calc((100vw - var(--debug-width))*1.06))}
-body:has(#settings[open]) .choices {width:min(112vw,520px,calc((100vw - var(--debug-width))*1.06))}
+body:has(#settings[open]) main {width:calc(100% - var(--debug-width) - 24px)}
 #settings {
   position:fixed;inset:auto max(10px,2vw) max(62px,calc(52px + 3svh)) auto;z-index:4;
   margin:0;width:var(--debug-width);max-height:calc(100svh - max(122px,calc(100px + 3svh)));
@@ -301,7 +329,7 @@ body:has(#settings[open]) .choices {width:min(112vw,520px,calc((100vw - var(--de
 #settings .field,#settings .actions,#settings .limits {display:flex;align-items:center;justify-content:space-between;gap:10px}
 #settings .field {font:16px system-ui}
 #probability,#result-size {margin-left:auto;width:105px}
-#settings-tabs {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-bottom:18px}
+#settings-tabs {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-bottom:18px}
 #settings-tabs button {
   min-height:42px;border:1px solid transparent;border-radius:24px;
   color:#ccbada;font:14px system-ui;
@@ -319,12 +347,14 @@ body:has(#settings[open]) .choices {width:min(112vw,520px,calc((100vw - var(--de
   margin-top:16px;border-top:1px solid #c39f6b55;padding-top:16px;
   font:15px system-ui;color:var(--paper);
 }
-#mana-settings,#background-settings {grid-template-columns:repeat(2,minmax(0,1fr))}
-#background-heading,#preview-background {grid-column:1/-1}
+#mana-settings,#background-settings,#batch-settings,#gold-click-limits,#gold-colors {grid-template-columns:repeat(2,minmax(0,1fr))}
+#gold-colors input {width:100%;height:32px;cursor:pointer}
+#background-heading,#preview-background,#batch-cast {grid-column:1/-1}
 #background-heading {color:var(--gold)}
-#preview-background {min-height:38px;border:1px solid #c39f6b88;border-radius:24px;color:var(--gold)}
-#preview-background:hover {background:#382650}
-#result-timings,#flame-settings {grid-template-columns:repeat(3,minmax(0,1fr))}
+#preview-background,#batch-cast {min-height:38px;border:1px solid #c39f6b88;border-radius:24px;color:var(--gold)}
+#preview-background:hover,#batch-cast:enabled:hover {background:#382650}
+#batch-cast:disabled {opacity:.5}
+#result-timings,#flame-settings,#gold-settings,#ring-settings {grid-template-columns:repeat(3,minmax(0,1fr))}
 #nova {grid-template-columns:repeat(4,minmax(0,1fr))}
 #nova span {grid-column:1/-1;color:var(--gold)}
 #timings span:nth-child(-n+4),.settings-grid label {font-size:13px;color:#ccbada}
@@ -354,7 +384,6 @@ body:has(#settings[open]) .choices {width:min(112vw,520px,calc((100vw - var(--de
 }
 #settings .timing-note {font:13px/1.6 system-ui;text-align:left;color:#ccbada;margin:12px 0 0}
 #settings .actions {margin-top:24px;flex-wrap:wrap}
-#settings .actions #save-published-preset {flex-basis:100%}
 #settings .actions button {flex:1;min-height:44px;border:1px solid #c39f6b88;border-radius:24px;color:var(--gold)}
 #settings .actions button:disabled {opacity:.45;cursor:default}
 #preset-status {margin:6px 0 0;color:#ccbada;font:13px/1.4 system-ui}
@@ -362,33 +391,6 @@ body:has(#settings[open]) .choices {width:min(112vw,520px,calc((100vw - var(--de
 #debug:enabled:hover,#settings .actions button:enabled:hover {background:#382650;border-color:var(--gold)}
 @keyframes appear {from{opacity:0;transform:translateY(12px)}}
 @keyframes twinkle {from{opacity:.65}to{opacity:1;filter:drop-shadow(0 0 5px #ffd05a) brightness(1.45)}}
-@media(max-width:700px) and (orientation:portrait) {
-  :root {--size: min(97vw,54svh)}
-  main {padding: max(60px,8svh) 0 5svh}
-  #success-backdrop {inset-block: 23% 24%}
-  .tools {top:10px; right:12px;gap:8px}
-  .ornament {gap:.75em}
-  .ornament::before,.ornament::after {width:3.8em}
-}
-@media(max-width:1400px) {
-  main {padding-bottom:max(1svh,env(safe-area-inset-bottom))}
-  #mana-bar {right:12px;bottom:calc(8px + env(safe-area-inset-bottom));gap:8px}
-  #debug,#restart {padding:0 12px}
-}
-@media(max-width:500px) {
-  #mana-info {font-size:15px;margin-bottom:10px}
-  #mana-info > span {flex-direction:column;gap:2px;padding:0 5px}
-  #mana-info > span b {font-size:clamp(16px,5vw,20px)}
-  #power button {width:30px}
-  #power span {min-width:52px;font-size:12px}
-}
-@media(max-width:480px) {
-  #mana-bar {right:10px;gap:6px}
-  #debug,#restart {font-size:12px;padding:0 10px}
-}
-@media(max-width:480px) and (max-height:640px) {
-  :root {--size:min(94vw,45svh)}
-}
 @media(max-height:800px) {
   #settings {padding-block:14px}
   #settingsTitle {margin-bottom:10px}
@@ -404,15 +406,7 @@ body:has(#settings[open]) .choices {width:min(112vw,520px,calc((100vw - var(--de
   #settings .limits {display:none}
 }
 @media(max-width:740px) and (orientation:portrait) {
-  body:has(#settings[open]) main {
-    width:100%;min-height:55svh;padding:42px 0 0;
-    --size:min(68vw,29svh);
-  }
-  body:has(#settings[open]) header .ornament {display:none}
-  body:has(#settings[open]) h1 {font-size:min(8vw,4svh)}
-  body:has(#settings[open]) #mana-info {width:min(116vw,550px);margin-bottom:4px}
-  body:has(#settings[open]) .choices {width:min(112vw,520px)}
-  body:has(#settings[open]) #speed {margin-top:4px}
+  body:has(#settings[open]) main {width:100%;--play-height:55svh}
   #settings {
     inset:auto 8px max(8px,env(safe-area-inset-bottom));width:auto;max-width:none;
     max-height:44svh;min-height:0;padding:12px 16px;
@@ -420,13 +414,6 @@ body:has(#settings[open]) .choices {width:min(112vw,520px,calc((100vw - var(--de
   #settingsTitle,#settings-tabs {margin-bottom:8px}
   #settings .settings-grid {margin-top:8px;padding-top:8px;row-gap:6px}
   #settings .actions {margin-top:10px}
-}
-@media(max-height:600px) and (orientation:landscape) {
-  :root {--size:min(60svh,80vw)}
-  main {padding:1svh 0}
-  #mana-info {margin-bottom:4px}
-  .choices {max-width:350px}
-  header .ornament {display:none}
 }
 @media(prefers-reduced-motion:reduce) {
   *,*::before,*::after {animation:none!important;transition:none!important}
@@ -441,77 +428,79 @@ body:has(#settings[open]) .choices {width:min(112vw,520px,calc((100vw - var(--de
 }
 </style>
 </head>
-<body>
+<body data-edition="web">
   <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <symbol id="star" viewBox="0 0 32 32">
       <path fill="currentColor" d="M16 0Q17.4 14.6 31 16Q17.4 17.4 16 32Q14.6 17.4 1 16Q14.6 14.6 16 0"/>
       <path fill="none" stroke="currentColor" d="M16 5L24 16L16 27L8 16Z"/>
     </symbol>
-    <symbol id="triple" viewBox="0 0 32 32">
-      <use href="#star" width="23" height="28" y="4"/>
-      <use href="#star" width="14" height="14" x="17"/>
-      <use href="#star" width="10" height="10" x="21" y="19"/>
-    </symbol>
   </svg>
   <canvas id="sky" aria-hidden="true"></canvas>
   <canvas id="seal-sides" aria-hidden="true" hidden></canvas>
-  <div class="tools">
-    <button id="history" aria-label="施法紀錄" title="施法紀錄">
-      <svg viewBox="0 0 24 24"><path d="M3 5v5h5M3.5 10a8.8 8.8 0 1 1 .9 6M12 7v5l3.4 2.4"/></svg>
-    </button>
-    <button id="sound" aria-label="音效" title="音效" aria-pressed="true">
-      <svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="wave" d="M15.5 8a6 6 0 0 1 0 8m2.9-11a10 10 0 0 1 0 14"/><path class="mute" d="M16 10l5 5m-5 0 5-5"/></svg>
-    </button>
-    <select id="effects-mode" aria-label="特效模式" title="自動優先使用 WebGL。相容使用 Canvas 2D。精簡省略火焰、NOVA 和法陣粒子。">
-      <option value="auto">特效・自動</option>
-      <option value="compatible">特效・相容</option>
-      <option value="lite">特效・精簡</option>
-    </select>
-  </div>
   <main>
     <div id="success-backdrop" aria-hidden="true"></div>
+    <canvas id="gold-lines" aria-hidden="true" hidden></canvas>
     <canvas id="nova-effects" aria-hidden="true" hidden></canvas>
-    <header>
-      <h1>VoidCaster</h1>
-      <div class="ornament">星幕秘儀</div>
-    </header>
-    <div id="stage">
-      <canvas id="seal" width="1400" height="1400" aria-hidden="true"></canvas>
-      <canvas id="seal-gpu" aria-hidden="true" hidden></canvas>
-      <button id="cast" aria-label="施法一次">
-        <span class="aura" aria-hidden="true"></span>
-        <svg class="sigil" viewBox="0 0 100 90" aria-hidden="true">
-          <path d="M50 1 54 32 69 21 60 36 89 41 60 46 69 61 54 50 50 86 46 50 31 61 40 46 11 41 40 36 31 21 46 32Z" fill="currentColor"/>
-          <path d="M50 20 65 41 50 63 35 41Z" stroke="currentColor" fill="none"/>
-          <path d="M50 31 54 41 50 52 46 41Z" fill="#8651cd"/>
-          <use href="#star" x="7" y="16" width="11" height="11"/>
-          <use href="#star" x="78" y="56" width="13" height="13"/>
-        </svg>
-        <strong id="answer">施法</strong>
-        <span id="action"></span>
-      </button>
-      <canvas id="orb-flame" width="228" height="300" aria-hidden="true"></canvas>
-    </div>
-    <footer>
-      <div id="mana-info" aria-live="polite">
-        <span>法力 <b id="mana"></b></span>
-        <span id="cost-line"><span id="cost-label">消耗</span> <b id="cost"></b></span>
-        <div id="power" role="group" aria-label="施法倍率">
-          <button id="power-down" aria-label="降低倍率">−</button>
-          <span>倍率 <b id="power-value">1×</b></span>
-          <button id="power-up" aria-label="提高倍率">+</button>
+    <div id="playfield">
+      <div class="tools">
+        <button id="history" aria-label="施法紀錄" title="施法紀錄">
+          <svg viewBox="0 0 24 24"><path d="M3 5v5h5M3.5 10a8.8 8.8 0 1 1 .9 6M12 7v5l3.4 2.4"/></svg>
+        </button>
+        <button id="sound" aria-label="音效" title="音效" aria-pressed="true">
+          <svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="wave" d="M15.5 8a6 6 0 0 1 0 8m2.9-11a10 10 0 0 1 0 14"/><path class="mute" d="M16 10l5 5m-5 0 5-5"/></svg>
+        </button>
+        <select id="effects-mode" aria-label="特效模式" title="自動優先使用 WebGL。相容使用 Canvas 2D。精簡省略火焰、NOVA 和法陣粒子。">
+          <option value="auto">特效・自動</option>
+          <option value="compatible">特效・相容</option>
+          <option value="lite">特效・精簡</option>
+        </select>
+        <button type="button" id="auto-effects" aria-pressed="false">自動金弦</button>
+      </div>
+      <header>
+        <h1>VoidCaster</h1>
+        <div class="ornament">星幕秘儀</div>
+      </header>
+      <div id="stage">
+        <canvas id="seal" width="1400" height="1400" aria-hidden="true"></canvas>
+        <canvas id="seal-gpu" aria-hidden="true" hidden></canvas>
+        <button id="cast" aria-label="施法一次">
+          <span class="aura" aria-hidden="true"></span>
+          <svg class="sigil" viewBox="0 0 100 90" aria-hidden="true">
+            <path d="M50 1 54 32 69 21 60 36 89 41 60 46 69 61 54 50 50 86 46 50 31 61 40 46 11 41 40 36 31 21 46 32Z" fill="currentColor"/>
+            <path d="M50 20 65 41 50 63 35 41Z" stroke="currentColor" fill="none"/>
+            <path d="M50 31 54 41 50 52 46 41Z" fill="#8651cd"/>
+            <use href="#star" x="7" y="16" width="11" height="11"/>
+            <use href="#star" x="78" y="56" width="13" height="13"/>
+          </svg>
+          <strong id="answer">施法</strong>
+          <span id="action"></span>
+        </button>
+        <canvas id="orb-flame" width="228" height="300" aria-hidden="true"></canvas>
+      </div>
+      <footer>
+        <div id="mana-info" aria-live="polite">
+          <span>法力 <b id="mana"></b></span>
+          <span id="cost-line"><span id="cost-label">消耗</span> <b id="cost"></b></span>
+          <div id="power" role="group" aria-label="返還倍率">
+            <button id="power-down" aria-label="降低返還倍率">−</button>
+            <span>返還倍率 <b id="power-value">1×</b></span>
+            <button id="power-up" aria-label="提高返還倍率">+</button>
+          </div>
         </div>
+        <div class="choices" role="group" aria-label="施法次數">
+          <button id="single-cast" aria-pressed="true"><svg><use href="#star"/></svg>單次施法</button>
+          <button id="auto-cast" aria-pressed="false">自動施法</button>
+        </div>
+        <button id="speed" aria-label="施法速度 1 倍，點擊加速" title="切換施法速度（1～6 倍）">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5l9 7-9 7zm10 0 9 7-9 7z"/></svg>
+          <span id="multiplier">1×</span>
+        </button>
+      </footer>
+      <div id="mana-bar">
+        <button id="restart" hidden>重新開始</button>
+        <button id="debug" aria-haspopup="dialog" aria-controls="settings" aria-expanded="false">DEBUG</button>
       </div>
-      <div class="choices" role="group" aria-label="施法次數">
-        <button data-count="1" aria-pressed="true"><svg><use href="#star"/></svg>單次施法</button>
-        <button data-count="1000" aria-pressed="false"><svg><use href="#triple"/></svg>千次施法</button>
-        <button id="auto-cast" aria-pressed="false">自動施法</button>
-      </div>
-      <button id="speed" aria-label="施法速度 1 倍，點擊加速" title="切換施法速度（1～6 倍）">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5l9 7-9 7zm10 0 9 7-9 7z"/></svg>
-        <span id="multiplier">1×</span>
-      </button>
-    </footer>
+    </div>
   </main>
   <div class="sr" aria-live="polite" id="live"></div>
   <dialog aria-labelledby="heading">
@@ -536,13 +525,167 @@ body:has(#settings[open]) .choices {width:min(112vw,520px,calc((100vw - var(--de
     </section>
     <button id="back">返回法陣</button>
   </dialog>
-  <div id="mana-bar">
-    <button id="restart" hidden>重新開始</button>
-    </div>
+  <dialog id="settings" aria-labelledby="settingsTitle">
+    <form method="dialog">
+      <button type="button" id="cancel" aria-label="關閉設定">×</button>
+      <h2 class="ornament" id="settingsTitle">施法設定</h2>
+      <div id="settings-tabs" role="tablist" aria-label="設定分類">
+        <button type="button" role="tab" id="tab-game" aria-controls="panel-game" aria-selected="true">玩法</button>
+        <button type="button" role="tab" id="tab-layers" aria-controls="panel-layers" aria-selected="false" tabindex="-1">法陣</button>
+        <button type="button" role="tab" id="tab-points" aria-controls="panel-points" aria-selected="false" tabindex="-1">點位</button>
+        <button type="button" role="tab" id="tab-nova" aria-controls="panel-nova" aria-selected="false" tabindex="-1">NOVA</button>
+        <button type="button" role="tab" id="tab-flame" aria-controls="panel-flame" aria-selected="false" tabindex="-1">火焰</button>
+        <button type="button" role="tab" id="tab-gold" aria-controls="panel-gold" aria-selected="false" tabindex="-1">金線</button>
+        <button type="button" role="tab" id="tab-result" aria-controls="panel-result" aria-selected="false" tabindex="-1">結果</button>
+      </div>
+      <section role="tabpanel" id="panel-game" aria-labelledby="tab-game">
+        <div class="field">
+          <label for="probability">基礎成功率</label>
+          <input id="probability" type="number" inputmode="decimal" min="0" max="100" step="0.01" required>%
+        </div>
+        <input id="slider" type="range" aria-label="調整基礎成功率" min="0" max="100" step="0.01">
+        <div class="limits"><span>0%</span><span>100%</span></div>
+        <div id="mana-settings" class="settings-grid">
+          <label for="mana-balance">目前法力</label>
+          <label for="base-cost">基礎消耗</label>
+          <input id="mana-balance" type="number" inputmode="numeric" min="0" max="9007199254740991" step="1" required>
+          <input id="base-cost" type="number" inputmode="numeric" min="1" max="9999999" step="1" required>
+        </div>
+        <div id="batch-settings" class="settings-grid">
+          <label for="batch-count">批次施法次數</label>
+          <input id="batch-count" type="number" inputmode="numeric" min="2" step="1" value="1000" required>
+          <button type="button" id="batch-cast">執行批次試算</button>
+        </div>
+      </section>
+      <section role="tabpanel" id="panel-layers" aria-labelledby="tab-layers" hidden>
+        <div id="timings" class="settings-grid">
+          <span>由外到內</span><span>延遲 (秒)</span><span>存續 (秒)</span><span>縮放 (%)</span>
+        </div>
+        <p class="timing-note">以 1× 計時，存續含淡入淡出。縮放 0～300%，0% 隱藏該項。暈光獨立於四層圖案。</p>
+      </section>
+      <section role="tabpanel" id="panel-points" aria-labelledby="tab-points" hidden>
+        <p class="timing-note" id="point-note" role="status">點選第 2～6 陣的編號，再點遊戲畫面定位。</p>
+        <div id="point-settings" class="settings-grid">
+          <span>點位</span><span>最小 (%)</span><span>最大 (%)</span><span>層數</span><span>延遲 (秒)</span><span>暈光</span>
+        </div>
+        <p class="timing-note">層數由外往內開啟，1 是最外圈，4 開到最內圈。第 1 陣的層數是播放上限。</p>
+        <p class="timing-note">點位延遲從施法起算，會加上各層和暈光的延遲。</p>
+      </section>
+      <section role="tabpanel" id="panel-nova" aria-labelledby="tab-nova" hidden>
+        <div id="nova" class="settings-grid" role="group" aria-label="NOVA 爆炸">
+          <span>延遲從按下施法起算</span>
+          <label for="nova-delay">延遲 (秒)</label>
+          <label for="nova-life">持續 (秒)</label>
+          <label for="nova-count">粒子數量</label>
+          <label for="nova-speed">飛散 (倍)</label>
+          <input id="nova-delay" type="number" inputmode="decimal" min="0" max="30" step="0.01" required>
+          <input id="nova-life" type="number" inputmode="decimal" min="0" max="30" step="0.01" required>
+          <input id="nova-count" type="number" inputmode="numeric" min="0" max="2000" step="1" required>
+          <input id="nova-speed" type="number" inputmode="decimal" min="0.01" max="10" step="0.01" required>
+        </div>
+        <p class="timing-note">延遲、持續各 0～30 秒，持續 0 秒關閉。粒子 0～2,000 顆，飛散 0.01～10 倍。</p>
+      </section>
+      <section role="tabpanel" id="panel-flame" aria-labelledby="tab-flame" hidden>
+        <div id="flame-settings" class="settings-grid" role="group" aria-label="法球外框火焰">
+          <label for="flame-scale">火焰大小 (%)</label>
+          <label for="flame-turbulence">擾動強度 (%)</label>
+          <label for="flame-noise-scale">Noise 大小 (%)</label>
+          <input id="flame-scale" type="number" inputmode="numeric" min="0" max="200" step="1" required>
+          <input id="flame-turbulence" type="number" inputmode="numeric" min="0" step="1" required>
+          <input id="flame-noise-scale" type="number" inputmode="numeric" min="1" step="1" required>
+          <label for="flame-speed">速度 (倍)</label>
+          <label for="flame-fade">淡出 (秒)</label>
+          <label for="flame-offset">熄滅偏移 (秒)</label>
+          <input id="flame-speed" type="number" inputmode="decimal" min="0" max="10" step="0.01" required>
+          <input id="flame-fade" type="number" inputmode="decimal" min="0" max="30" step="0.01" required>
+          <input id="flame-offset" type="number" inputmode="decimal" min="-30" max="30" step="0.01" required>
+          <label for="flame-opacity">火焰不透明度 (%)</label>
+          <label for="flame-additive">ADD 疊色</label>
+          <input id="flame-opacity" type="number" inputmode="numeric" min="0" max="100" step="1" required>
+          <input id="flame-additive" type="checkbox">
+        </div>
+        <p class="timing-note">Noise 大小 100% 為原始紋理。數值越高，火焰扭曲的紋理越粗。</p>
+        <p class="timing-note">熄滅以結果提示開始淡入為 0。負值提前，正值延後。淡出長度與偏移以 1× 計時，最早從按下施法時開始淡出。</p>
+      </section>
+      <section role="tabpanel" id="panel-gold" aria-labelledby="tab-gold" hidden>
+        <div id="gold-colors" class="settings-grid" role="group" aria-label="點擊特效顏色">
+          <label for="gold-line-color">金線顏色</label>
+          <label for="gold-ring-color">金圈顏色</label>
+          <input id="gold-line-color" type="color" value="#e0b56e">
+          <input id="gold-ring-color" type="color" value="#cc9e57">
+        </div>
+        <div id="gold-settings" class="settings-grid" role="group" aria-label="點擊金線">
+          <label for="gold-count">每次金線數量</label>
+          <label for="gold-thickness">粗度 (px)</label>
+          <label for="gold-length">長度 (px)</label>
+          <input id="gold-count" type="number" inputmode="numeric" min="0" max="40" step="1" required>
+          <input id="gold-thickness" type="number" inputmode="decimal" min="0" max="10" step="0.1" required>
+          <input id="gold-length" type="number" inputmode="numeric" min="0" max="900" step="1" required>
+          <label for="gold-speed">速度 (px/秒)</label>
+          <label for="gold-variation">速度隨機差 (±%)</label>
+          <label for="gold-star-size">星星大小 (px)</label>
+          <input id="gold-speed" type="number" inputmode="numeric" min="20" max="3000" step="1" required>
+          <input id="gold-variation" type="number" inputmode="numeric" min="0" max="90" step="1" required>
+          <input id="gold-star-size" type="number" inputmode="numeric" min="0" max="60" step="1" required>
+        </div>
+        <p class="timing-note">以背景寬 900 px、播放 1× 為基準。數量 0 可關閉金線。</p>
+        <div id="ring-settings" class="settings-grid" role="group" aria-label="點擊金圈">
+          <label for="gold-ring-speed">金圈擴散速度 (px/秒)</label>
+          <label for="gold-ring-thickness">金圈粗度 (px)</label>
+          <label for="gold-ring-opacity">金圈不透明度 (%)</label>
+          <input id="gold-ring-speed" type="number" inputmode="numeric" min="20" max="1500" step="1" required>
+          <input id="gold-ring-thickness" type="number" inputmode="decimal" min="0" max="10" step="0.1" required>
+          <input id="gold-ring-opacity" type="number" inputmode="numeric" min="0" max="100" step="1" required>
+          <label for="gold-ring-duration">持續時間 (秒)</label>
+          <label for="gold-ring-fade-in">淡入 (秒)</label>
+          <label for="gold-ring-fade-out">淡出 (秒)</label>
+          <input id="gold-ring-duration" type="number" inputmode="decimal" min="0.01" max="30" step="0.01" required>
+          <input id="gold-ring-fade-in" type="number" inputmode="decimal" min="0" max="30" step="0.01" required>
+          <input id="gold-ring-fade-out" type="number" inputmode="decimal" min="0" max="30" step="0.01" required>
+        </div>
+        <p class="timing-note">持續時間包含淡入與淡出，淡入或淡出設為 0 秒即可立即顯示或消失。</p>
+        <div id="gold-click-limits" class="settings-grid" role="group" aria-label="點擊特效上限">
+          <label for="gold-line-max-clicks">金線最大點擊數</label>
+          <label for="gold-ring-max-clicks">金圈最大點擊數</label>
+          <input id="gold-line-max-clicks" type="number" inputmode="numeric" min="0" max="12" step="1" required>
+          <input id="gold-ring-max-clicks" type="number" inputmode="numeric" min="0" max="40" step="1" required>
+        </div>
+        <p class="timing-note">金線總上限為每次數量乘上最大點擊數，有空位就補發。金圈每次新增一個，有空位即可再點。最大點擊數設為 0 可關閉對應特效。</p>
+      </section>
+      <section role="tabpanel" id="panel-result" aria-labelledby="tab-result" hidden>
+        <div class="field">
+          <label for="result-size">成功／失敗字級</label>
+          <input id="result-size" type="number" inputmode="numeric" min="50" max="500" step="1" required>%
+        </div>
+        <div id="result-timings" class="settings-grid" role="group" aria-label="結果動畫時間">
+          <label for="result-in">淡入 (秒)</label>
+          <label for="result-hold">停留 (秒)</label>
+          <label for="result-out">淡出 (秒)</label>
+          <input id="result-in" type="number" inputmode="decimal" min="0" max="30" step="0.01" required>
+          <input id="result-hold" type="number" inputmode="decimal" min="0" max="30" step="0.01" required>
+          <input id="result-out" type="number" inputmode="decimal" min="0" max="30" step="0.01" required>
+        </div>
+        <p class="timing-note">字級可調 50～500%。淡入、停留和淡出各可設 0～30 秒，以 1× 計時。</p>
+        <div id="background-settings" class="settings-grid" role="group" aria-labelledby="background-heading">
+          <span id="background-heading">成功背景</span>
+          <label for="background-scale">大小 (%)</label>
+          <label for="background-opacity">不透明度 (%)</label>
+          <input id="background-scale" type="number" inputmode="numeric" min="0" max="200" step="1" required>
+          <input id="background-opacity" type="number" inputmode="numeric" min="0" max="100" step="1" required>
+          <label for="background-in">淡入 (秒)</label>
+          <label for="background-out">淡出 (秒)</label>
+          <input id="background-in" type="number" inputmode="decimal" min="0" max="30" step="0.01" required>
+          <input id="background-out" type="number" inputmode="decimal" min="0" max="30" step="0.01" required>
+          <button type="button" id="preview-background">預覽換圖</button>
+        </div>
+      </section>
+    </form>
+  </dialog>
+  <div id="point-picker" hidden aria-hidden="true"></div>
 <script>
 const publishedPreset = {
   "settings": {
-    "baseRate": 20,
+    "baseRate": 10,
     "resultSize": 100,
     "resultTiming": {
       "in": 0.5,
@@ -551,7 +694,7 @@ const publishedPreset = {
     },
     "successBackground": {
       "scale": 100,
-      "opacity": 80,
+      "opacity": 90,
       "in": 0.5,
       "out": 0.5
     },
@@ -572,7 +715,7 @@ const publishedPreset = {
         "max": 500,
         "count": 4,
         "delay": 200,
-        "halo": false,
+        "halo": true,
         "fullHeight": true
       },
       {
@@ -582,7 +725,7 @@ const publishedPreset = {
         "max": 500,
         "count": 4,
         "delay": 400,
-        "halo": false,
+        "halo": true,
         "fullHeight": true
       },
       {
@@ -591,8 +734,8 @@ const publishedPreset = {
         "min": 80,
         "max": 500,
         "count": 4,
-        "delay": 200,
-        "halo": false,
+        "delay": 600,
+        "halo": true,
         "fullHeight": true
       },
       {
@@ -601,8 +744,8 @@ const publishedPreset = {
         "min": 80,
         "max": 500,
         "count": 4,
-        "delay": 600,
-        "halo": false,
+        "delay": 800,
+        "halo": true,
         "fullHeight": true
       },
       {
@@ -612,29 +755,29 @@ const publishedPreset = {
         "max": 500,
         "count": 4,
         "delay": 400,
-        "halo": false,
+        "halo": true,
         "fullHeight": true
       }
     ],
     "timings": {
       "compass": {
         "delay": 500,
-        "life": 1600,
+        "life": 2100,
         "scale": 80
       },
       "outline": {
         "delay": 400,
-        "life": 1900,
+        "life": 2400,
         "scale": 80
       },
       "runes": {
         "delay": 300,
-        "life": 2200,
+        "life": 2700,
         "scale": 80
       },
       "lattice": {
         "delay": 0,
-        "life": 2500,
+        "life": 3000,
         "scale": 80
       },
       "halo": {
@@ -658,13 +801,33 @@ const publishedPreset = {
       "speed": 2,
       "offset": 0.6,
       "fade": 1.3
+    },
+    "goldLines": {
+      "count": 5,
+      "thickness": 1.5,
+      "length": 400,
+      "speed": 200,
+      "variation": 40,
+      "starSize": 13,
+      "ringSpeed": 40,
+      "ringThickness": 1,
+      "ringOpacity": 100,
+      "lineMaxClicks": 2,
+      "ringMaxClicks": 10,
+      "lineColor": "#fbd393",
+      "ringColor": "#ecbe79",
+      "ringDuration": 10,
+      "ringFadeIn": 1.5,
+      "ringFadeOut": 3
     }
   },
-  "baseCost": 10
+  "baseCost": 100
 }
 
 ;
 'use strict'
+
+const localVersion = document.body.dataset.edition==='local'
 
 const gameStorage = {
   read(key) {
@@ -713,6 +876,8 @@ const gameSettings = (() => {
   ]
   const defaultTiming = {in:.56,hold:.48,out:.36}
   const novaLimits = {delay:30,life:30,count:2000,speed:10}
+  const goldLineDefaults = {count:6,thickness:1.2,length:130,speed:620,variation:30,starSize:9,ringSpeed:240,ringThickness:1.5,ringOpacity:100,lineMaxClicks:3,ringMaxClicks:6,lineColor:'#e0b56e',ringColor:'#cc9e57'}
+  const goldLineLimits = {count:40,thickness:10,length:900,speed:3000,variation:90,starSize:60,ringSpeed:1500,ringThickness:10,ringOpacity:100,lineMaxClicks:12,ringMaxClicks:40}
   const number = (value,min,max) => Number.isFinite(value) && value>=min && value<=max
   const integer = (value,min,max) => Number.isSafeInteger(value) && number(value,min,max)
 
@@ -730,6 +895,23 @@ const gameSettings = (() => {
       opacity:integer(savedBackground?.opacity,0,100) ? savedBackground.opacity : 90,
       in:number(savedBackground?.in,0,30) ? savedBackground.in : .42,
       out:number(savedBackground?.out,0,30) ? savedBackground.out : .42
+    }
+    const goldLines = {...goldLineDefaults}
+    for (const [field,max] of Object.entries(goldLineLimits)) {
+      const value = data.goldLines?.[field]
+      const valid = field==='thickness' || field==='ringThickness'
+        ? number(value,0,max) : integer(value,field==='speed'||field==='ringSpeed'?20:0,max)
+      if (valid) goldLines[field] = value
+    }
+    const ringDuration = data.goldLines?.ringDuration
+    goldLines.ringDuration = number(ringDuration,.01,30) ? ringDuration : Math.round(12600/goldLines.ringSpeed)/100
+    for (const [field,fallback] of [['ringFadeIn',0],['ringFadeOut',goldLines.ringDuration]]) {
+      const value = data.goldLines?.[field]
+      goldLines[field] = number(value,0,30) ? value : fallback
+    }
+    for (const field of ['lineColor','ringColor']) {
+      const value = data.goldLines?.[field]
+      if (typeof value==='string' && /^#[\da-f]{6}$/i.test(value)) goldLines[field] = value
     }
     const points = defaultPoints.map((fallback,index)=>{
       const saved = data.points?.[index]
@@ -778,11 +960,11 @@ const gameSettings = (() => {
     }
     return Object.freeze({
       baseRate,resultSize,resultTiming:Object.freeze(resultTiming),successBackground:Object.freeze(successBackground),
-      points:Object.freeze(points),timings:Object.freeze(timings),nova:Object.freeze(nova),flame:Object.freeze(flame)
+      points:Object.freeze(points),timings:Object.freeze(timings),nova:Object.freeze(nova),
+      flame:Object.freeze(flame),goldLines:Object.freeze(goldLines)
     })
   }
 
-  const local = !!document.getElementById('debug')
   const legacy = {
     baseRate:gameStorage.read('voidcaster.baseRate'),
     resultSize:gameStorage.read('voidcaster.resultSize'),
@@ -797,14 +979,14 @@ const gameSettings = (() => {
   }
   const hasLegacy = Object.entries(legacy).some(([field,value])=>field==='resultTiming'
     ? Object.values(value).some(seconds=>seconds!==null) : value!==null)
-  const localSettings = local ? gameStorage.read(key) ?? (hasLegacy ? legacy : null) : null
+  const localSettings = localVersion ? gameStorage.read(key) ?? (hasLegacy ? legacy : null) : null
   let current = normalize(localSettings ?? publishedPreset.settings ?? {})
-  let preset = gameStorage.read(presetKey)
+  let preset = localVersion ? gameStorage.read(presetKey) : null
   if (!preset || typeof preset!=='object' || Array.isArray(preset)) preset = null
 
   function update(patch) {
     current = normalize({...current,...patch})
-    gameStorage.write(key,current)
+    if (localVersion) gameStorage.write(key,current)
   }
 
   function novaAt(width) {
@@ -861,6 +1043,7 @@ const gameSettings = (() => {
     get hasPreset() { return !!preset },
     update,novaAt,layerCount,loadPreset,
     savePreset({balance,baseCost}) {
+      if (!localVersion) return false
       preset = {settings:current,mana:{balance,baseCost}}
       return gameStorage.write(presetKey,preset)
     }
@@ -873,6 +1056,7 @@ const gameSettings = (() => {
 function createLedger(local) {
   const key = local?'voidcaster.session':'voidcaster.playSession'
   const maxPower = 6
+  const maxBatchCount = 10000
   const validBaseCost = value => Number.isSafeInteger(value) && value>=1 && value<=9999999
   const defaults = {balance:10000000,baseCost:validBaseCost(publishedPreset.baseCost)?publishedPreset.baseCost:1000,power:1}
   const saved = gameStorage.read(key)
@@ -882,14 +1066,15 @@ function createLedger(local) {
   function normalizeMana(candidate) {
     let {balance,baseCost,power} = candidate ?? {}
     if (!Number.isSafeInteger(balance) || balance<0) balance = defaults.balance
-    if (!local || !validBaseCost(baseCost)) baseCost = defaults.baseCost
+    if (!validBaseCost(baseCost)) baseCost = defaults.baseCost
     if (!Number.isSafeInteger(power) || power<1) power = defaults.power
     return Object.freeze({balance,baseCost,power:Math.min(power,maxPower)})
   }
 
-  let mana = normalizeMana(saved?.mana ?? legacy)
+  const initial = saved?.mana ?? legacy
+  let mana = normalizeMana(local ? initial : {...initial,baseCost:defaults.baseCost})
   let recent = Object.freeze(Array.isArray(records)
-    ? records.filter(row=>typeof row==='string' && /^(?:[01]|[01]{1000})$/.test(row)).slice(0,10)
+    ? records.filter(row=>typeof row==='string' && row.length>0 && row.length<=maxBatchCount && !/[^01]/.test(row)).slice(0,10)
     : [])
   let pending = null
   const cost = count => mana.baseCost * mana.power * count
@@ -897,7 +1082,8 @@ function createLedger(local) {
   const hitCount = bits => bits.split('1').length-1
 
   function persist() {
-    gameStorage.write(key,{mana,recent})
+    const {balance,power} = mana
+    gameStorage.write(key,{mana:local ? mana : {balance,power},recent})
   }
   function updateMana(patch) {
     if (pending) return
@@ -924,24 +1110,33 @@ function createLedger(local) {
     return result
   }
 
-  function begin(count,baseRate) {
-    if (pending || (count!==1 && count!==1000)) return null
-    const spent = cost(count)
-    if (mana.balance<spent) return null
+  function drawResult(count,baseRate,spent) {
     const bits = roll(count,baseRate)
     const hits = hitCount(bits)
+    const refund = Math.min(hits*refundPerHit(),Number.MAX_SAFE_INTEGER-Math.max(0,mana.balance-spent))
+    return {bits,hits,cost:spent,refund}
+  }
+
+  function simulate(count,baseRate) {
+    if (pending || !Number.isInteger(count) || count<2 || count>maxBatchCount) return null
+    return drawResult(count,baseRate,cost(count))
+  }
+
+  function begin(baseRate) {
+    const spent = cost(1)
+    if (pending || mana.balance<spent) return null
+    const result = drawResult(1,baseRate,spent)
     const afterDebit = mana.balance-spent
-    const refund = Math.min(hits*refundPerHit(),Number.MAX_SAFE_INTEGER-afterDebit)
-    pending = Object.freeze({bits,hits,cost:spent,refund,power:mana.power,afterDebit})
-    mana = Object.freeze({...mana,balance:afterDebit+refund})
-    recent = Object.freeze([bits,...recent].slice(0,10))
+    pending = Object.freeze({...result,power:mana.power,afterDebit})
+    mana = Object.freeze({...mana,balance:afterDebit+result.refund})
+    recent = Object.freeze([result.bits,...recent].slice(0,10))
     // One write keeps the balance and history together across reloads.
     persist()
     return pending
   }
 
   return {
-    maxPower,cost,refundPerHit,hitCount,begin,updateMana,
+    maxPower,maxBatchCount,cost,refundPerHit,hitCount,begin,simulate,updateMana,
     get mana() { return pending ? {...mana,balance:pending.afterDebit} : mana },
     get recent() { return recent },
     reveal(result) { if (pending===result) pending = null },
@@ -2314,9 +2509,7 @@ const sigils = (() => {
 
 const pointLayout = (() => {
   const stage = document.getElementById('stage')
-  const field = document.querySelector('main')
-  const header = field.querySelector('header')
-  const footer = field.querySelector('footer')
+  const field = stage.parentElement
   const listeners = new Set()
   let measurement = null
   let lastPoints = null
@@ -2324,17 +2517,15 @@ const pointLayout = (() => {
 
   function measure() {
     const bounds = stage.getBoundingClientRect()
-    const playfield = field.getBoundingClientRect()
     const center = {x:bounds.left+bounds.width/2,y:bounds.top+bounds.height/2}
-    const top = Math.min(center.y,header.getBoundingClientRect().bottom+8)
-    const bottom = Math.max(center.y,footer.getBoundingClientRect().top-8)
-    const size = Math.min(bounds.width*.42,playfield.width*.28,(bottom-top)*.31)
+    const width = bounds.width*1.875
+    const height = bounds.height*1.13
+    const size = bounds.width*.35
     const margin = size*.56
     const area = {
-      left:playfield.left+margin,top,
-      width:Math.max(1,playfield.width-2*margin),height:Math.max(1,bottom-top)
+      left:center.x-width/2,top:center.y-bounds.height*.545,width,height
     }
-    return {bounds,center,area,size,margin,insetHeight:Math.max(1,bottom-top-2*margin)}
+    return {bounds,center,area,size,margin,insetHeight:height-2*margin}
   }
 
   function read() {
@@ -2355,7 +2546,7 @@ const pointLayout = (() => {
 
   function positionAt(screenX,screenY) {
     const {area} = read()
-    const fraction = (value,start,length) => Math.max(0,Math.min(1,(value-start)/length))
+    const fraction = (value,start,length) => Math.max(0,Math.min(1,(value-start)/Math.max(1,length)))
     return {x:fraction(screenX,area.left,area.width),y:fraction(screenY,area.top,area.height),fullHeight:true}
   }
 
@@ -2366,7 +2557,7 @@ const pointLayout = (() => {
   }
 
   const observer = new ResizeObserver(invalidate)
-  for (const element of [stage,field,header,footer]) observer.observe(element)
+  for (const element of [stage,field,field.querySelector('header'),field.querySelector('footer')]) observer.observe(element)
   window.addEventListener('resize',invalidate)
   window.addEventListener('scroll',invalidate,{passive:true})
 
@@ -2583,7 +2774,7 @@ function createNovaShader(canvas) {
     lastNova=nova
   }
 
-  return (nova,progress,{bounds,width,height,color,win,reduced})=>{
+  return (nova,progress,{center,scale,span,diameter,width,height,color,win,reduced})=>{
     if (gl.isContextLost()) return false
     const ratio=Math.min(devicePixelRatio,2)
     const pixelsWide=Math.round(width*ratio), pixelsHigh=Math.round(height*ratio)
@@ -2597,9 +2788,6 @@ function createNovaShader(canvas) {
       tint=rgb(color)
       lastColor=color
     }
-    const span=Math.min(width*.61,bounds.width*1.85)
-    const diameter=bounds.height
-    const centerX=bounds.left+bounds.width/2, centerY=bounds.top+diameter/2
     const power=reduced?.7:1
     const wave=1-(1-progress)**4
     const hot=win?gold:silver
@@ -2607,8 +2795,8 @@ function createNovaShader(canvas) {
     if (!span || !diameter) return true
 
     gl.useProgram(flash)
-    gl.uniform2f(flashFields.Viewport,width,height)
-    gl.uniform2f(flashFields.Center,centerX,centerY)
+    gl.uniform2f(flashFields.Viewport,width/scale,height/scale)
+    gl.uniform2f(flashFields.Center,center.x/scale,center.y/scale)
     gl.uniform2f(flashFields.Radius,span*(.25+wave),diameter*(.03+.13*wave))
     gl.uniform1f(flashFields.Diameter,diameter)
     gl.uniform1f(flashFields.Fade,power*(1-progress)**2)
@@ -2620,8 +2808,8 @@ function createNovaShader(canvas) {
     if (count>0) {
       gl.useProgram(particles)
       gl.bindVertexArray(instances)
-      gl.uniform2f(particleFields.Viewport,width,height)
-      gl.uniform2f(particleFields.Center,centerX,centerY)
+      gl.uniform2f(particleFields.Viewport,width/scale,height/scale)
+      gl.uniform2f(particleFields.Center,center.x/scale,center.y/scale)
       gl.uniform2f(particleFields.Spread,span,diameter*.65)
       gl.uniform1f(particleFields.Progress,progress)
       gl.uniform1f(particleFields.Power,power)
@@ -2666,16 +2854,14 @@ const novaEffect = (() => {
     return {start,duration,end:start+duration,particles}
   }
 
-  function drawCanvas(space,nova,p,{bounds,width,color,win,reduced}) {
-    // Screen space lets the jets travel beyond the square seal.
-    const span = Math.min(width*.61,bounds.width*1.85)
-    const diameter = bounds.height
+  function drawCanvas(space,nova,p,{center,scale,span,diameter,color,win,reduced}) {
     const power = reduced ? .7 : 1
     const wave = 1-(1-p)**4
     const fade = power*(1-p)**2
     const hot = win?'#ffd374':'#e4edff'
     space.save()
-    space.translate(bounds.left+bounds.width/2,bounds.top+diameter/2)
+    space.translate(center.x,center.y)
+    space.scale(scale,scale)
     space.globalCompositeOperation='lighter'
 
     function light(rx,ry,tint,alpha) {
@@ -2705,7 +2891,7 @@ const novaEffect = (() => {
     }
     // An expanding, edge-on shock front with a second, thinner wake.
     space.shadowColor=color
-    space.shadowBlur=12
+    space.shadowBlur=12*scale
     for (const k of [1,.8]) {
       space.beginPath()
       space.ellipse(0,0,radius*k,diameter*(.03+.13*wave)*k,0,0,tau)
@@ -2740,7 +2926,12 @@ const novaEffect = (() => {
 
   return {
     prepare,
-    draw(space,nova,progress,view) {
+    draw(space,nova,progress,{bounds,area,positions:[center]},viewport) {
+      // Draw both renderers at the reference stage diameter and scale the entire effect together.
+      const diameter = 468
+      const scale = bounds.height/diameter
+      if (!scale) return
+      const view = {...viewport,center,scale,span:area.width/scale,diameter}
       if (effectPreferences.useWebGL && shader===undefined) shader=createNovaShader(canvas)
       if (effectPreferences.useWebGL && shader?.(nova,progress,view)) {
         if (canvas.hidden) canvas.hidden=false
@@ -3422,7 +3613,7 @@ function createCircleRenderer(readFrame) {
     }
     skyOverlay=overlay
     if (novaActive) {
-      novaEffect.draw(space,nova,novaAge,{bounds:pointLayout.read().bounds,width,height,color:spellColor,win,reduced:reduce.matches})
+      novaEffect.draw(space,nova,novaAge,pointLayout.read(),{width,height,color:spellColor,win,reduced:reduce.matches})
     } else novaEffect.clear()
     if (!gpuSides) sideGpuCanvas.hidden=true
     if (visible[0]?.point!==0) {
@@ -3692,9 +3883,302 @@ const ritual = (() => {
 ;
 'use strict'
 
+function createGoldEffectsRenderer(canvas) {
+  const gl = canvas.getContext('webgl2',{alpha:true,antialias:false,depth:false,stencil:false})
+  if (!gl) return null
+
+  const vertex = `#version 300 es
+    layout(location=0) in vec2 aCenter;
+    layout(location=1) in vec2 aAxis;
+    layout(location=2) in vec2 aSize;
+    layout(location=3) in vec2 aStyle;
+    uniform vec2 uViewport;
+    out vec2 vPosition, vLocal;
+    flat out vec2 vSize, vStyle;
+    void main() {
+      vec2 corner = vec2(float(gl_VertexID & 1),float(gl_VertexID >> 1))*2.0-1.0;
+      vec2 extent = aStyle.x == 2.0 ? vec2(aSize.x+aSize.y) : aSize;
+      vLocal = corner*(extent+2.0);
+      vPosition = aCenter+aAxis*vLocal.x+vec2(-aAxis.y,aAxis.x)*vLocal.y;
+      vSize = aSize;
+      vStyle = aStyle;
+      gl_Position = vec4(vPosition/uViewport*vec2(2.0,-2.0)+vec2(-1.0,1.0),0,1);
+    }`
+  const fragment = `#version 300 es
+    precision highp float;
+    uniform vec4 uArtwork, uFrameMask, uImageMask;
+    uniform vec3 uLineColor, uRingColor;
+    in vec2 vPosition, vLocal;
+    flat in vec2 vSize, vStyle;
+    out vec4 outColor;
+    float cover(float edge) {
+      float aa = max(fwidth(edge)*0.5,0.001);
+      return 1.0-smoothstep(-aa,aa,edge);
+    }
+    float ellipse(vec4 mask) {
+      return length((vPosition-mask.xy)/max(mask.zw,vec2(0.001)));
+    }
+    float artworkMask() {
+      if (any(lessThan(vPosition,uArtwork.xy)) || any(greaterThan(vPosition,uArtwork.zw))) return 0.0;
+      // Match the backdrop and image gradient stops in style.css.
+      float outer = clamp((1.0-ellipse(uFrameMask))/0.25,0.0,1.0);
+      if (uImageMask.z<=0.0) return outer;
+      float inner = ellipse(uImageMask);
+      float feather = inner < 0.61 ? mix(1.0,0.86667,clamp((inner-0.44)/0.17,0.0,1.0))
+        : 0.86667*clamp((1.0-inner)/0.39,0.0,1.0);
+      return outer*feather;
+    }
+    void main() {
+      vec3 color = vStyle.x == 2.0 ? uRingColor : uLineColor;
+      float alpha;
+      if (vStyle.x == 2.0) {
+        alpha = cover(abs(length(vLocal)-vSize.x)-vSize.y);
+      } else if (vStyle.x == 1.0) {
+        vec2 p = abs(vLocal)/max(vSize,vec2(0.001));
+        alpha = cover(p.x+p.y+4.0*p.x*p.y-1.0);
+      } else {
+        float along = clamp(0.5+0.5*vLocal.x/max(vSize.x,0.001),0.0,1.0);
+        alpha = cover(max(abs(vLocal.x)-vSize.x,abs(vLocal.y)-vSize.y))*along;
+      }
+      alpha *= vStyle.y*artworkMask();
+      outColor = vec4(color*alpha,alpha);
+    }`
+
+  let program
+  try { program = linkWebGLProgram(gl,vertex,fragment) }
+  catch (error) {
+    console.warn('Gold click effects require WebGL 2.',error)
+    return null
+  }
+  const instances = gl.createBuffer()
+  const vao = gl.createVertexArray()
+  const uniforms = ['Viewport','Artwork','FrameMask','ImageMask','LineColor','RingColor'].map(name=>gl.getUniformLocation(program,'u'+name))
+  gl.bindVertexArray(vao)
+  gl.bindBuffer(gl.ARRAY_BUFFER,instances)
+  for (let i=0;i<4;i++) {
+    gl.enableVertexAttribArray(i)
+    gl.vertexAttribPointer(i,2,gl.FLOAT,false,32,i*8)
+    gl.vertexAttribDivisor(i,1)
+  }
+  gl.enable(gl.BLEND)
+  gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA)
+  gl.clearColor(0,0,0,0)
+
+  function rgb(hex) {
+    const value = Number.parseInt(hex.slice(1),16)
+    return [value>>16,(value>>8)&255,value&255].map(channel=>channel/255)
+  }
+
+  return (data,{viewport:[width,height],left,top,width:artWidth,height:artHeight,frameMask,imageMask},{lineColor,ringColor})=>{
+    const ratio = Math.min(devicePixelRatio,2)
+    const pixelWidth = Math.max(1,Math.round(width*ratio)), pixelHeight = Math.max(1,Math.round(height*ratio))
+    if (canvas.width!==pixelWidth || canvas.height!==pixelHeight) {
+      canvas.width = pixelWidth
+      canvas.height = pixelHeight
+    }
+    gl.viewport(0,0,pixelWidth,pixelHeight)
+    gl.clear(gl.COLOR_BUFFER_BIT)
+    if (!data.length) return
+    gl.useProgram(program)
+    gl.uniform2f(uniforms[0],width,height)
+    gl.uniform4f(uniforms[1],left,top,left+artWidth,top+artHeight)
+    gl.uniform4fv(uniforms[2],frameMask)
+    gl.uniform4fv(uniforms[3],imageMask)
+    gl.uniform3fv(uniforms[4],rgb(lineColor))
+    gl.uniform3fv(uniforms[5],rgb(ringColor))
+    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.DYNAMIC_DRAW)
+    gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,data.length/8)
+  }
+}
+
+;
+'use strict'
+
+const goldLines = (() => {
+  const canvas = document.getElementById('gold-lines')
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)')
+  let renderer, frame, time, getBounds
+  let bursts = [], rings = []
+
+  function clear() {
+    if (frame!==undefined) cancelAnimationFrame(frame)
+    frame = time = undefined
+    bursts = []
+    rings = []
+    canvas.hidden = true
+  }
+
+  canvas.addEventListener('webglcontextlost',event=>{
+    event.preventDefault()
+    clear()
+    renderer = null
+  })
+  canvas.addEventListener('webglcontextrestored',()=>{renderer = undefined})
+
+  function takeRandom(options) {
+    return options.splice(Math.floor(Math.random()*options.length),1)[0]
+  }
+
+  function pathFor({direction:[dx,dy],edge,start},width,height) {
+    const entersFromTop = dx===0 || dy!==0 && edge<width/(width+height)
+    const x = entersFromTop ? start*width : 0
+    const y = entersFromTop ? 0 : start*height
+    const diagonal = dx!==0 && dy!==0
+    const reach = dy===0 ? width : dx===0 ? height : Math.min(width-x,height-y)
+    const unit = diagonal ? Math.SQRT1_2 : 1
+    return {x:dx<0?width-x:x,y:dy<0?height-y:y,dx:dx*unit,dy:dy*unit,distance:reach/unit}
+  }
+
+  function newBurst(settings,count) {
+    const diagonals = [[1,1],[-1,1],[-1,-1],[1,-1]]
+    const axes = [[1,0],[-1,0],[0,1],[0,-1]]
+    const directions = [takeRandom(diagonals),takeRandom(diagonals),...Array.from({length:4},()=>takeRandom(axes))]
+    const lines = Array.from({length:count},(_,index)=>({
+      direction:directions[index%directions.length],
+      edge:Math.random(),start:.04+.92*Math.random(),
+      delay:index===0 ? 0 : Math.random()*.32,
+      speed:1+(Math.random()*2-1)*settings.variation/100
+    }))
+    return {lines,settings,elapsed:0}
+  }
+
+  function drawLine(data,line,{elapsed,settings},{left,top,width,height},alpha) {
+    const scale = width/900
+    const {thickness,length,speed,starSize} = settings
+    const travel = (elapsed-line.delay)*speed*line.speed*scale
+    if (travel<0) return true
+    const {x,y,dx,dy,distance} = pathFor(line,width,height)
+    const tail = Math.max(0,travel-(thickness>0?length*scale:0))
+    if (tail>distance) return false
+
+    const head = Math.min(distance,travel)
+    if (thickness>0 && tail<head) {
+      const middle = (head+tail)/2
+      data.push(left+x+dx*middle,top+y+dy*middle,dx,dy,(head-tail)/2,thickness*scale/2,0,alpha)
+    }
+    if (starSize>0 && travel<=distance) {
+      const radius = starSize*scale/2
+      data.push(left+x+dx*head,top+y+dy*head,1,0,radius,radius,1,alpha)
+    }
+    return true
+  }
+
+  function enforceLimits({count,lineMaxClicks,ringMaxClicks}) {
+    let available = count*lineMaxClicks
+    bursts = bursts.filter(burst=>{
+      burst.lines.length = Math.min(available,burst.lines.length)
+      available -= burst.lines.length
+      return burst.lines.length>0
+    })
+    rings.length = Math.min(rings.length,ringMaxClicks)
+    return available
+  }
+
+  function draw(now) {
+    frame = undefined
+    const bounds = getBounds()
+    if (!bounds || bounds.width<=0 || bounds.height<=0) {
+      clear()
+      return
+    }
+
+    const since = time ?? now
+    time = now
+    const data = [], alpha = reduce.matches?.65:1
+    enforceLimits(gameSettings.current.goldLines)
+    bursts = bursts.filter(burst=>{
+      burst.elapsed += Math.max(0,now-Math.max(since,burst.started))*ritual.speed/1000
+      burst.lines = burst.lines.filter(line=>drawLine(data,line,burst,bounds,alpha))
+      return burst.lines.length>0
+    })
+    rings = rings.filter(ring=>{
+      const age = Math.max(0,now-ring.started)/1000
+      const remaining = ring.duration-age
+      if (remaining<=0) return false
+      const fadeIn = ring.fadeIn ? Math.min(1,age/ring.fadeIn) : 1
+      const fadeOut = ring.fadeOut ? Math.min(1,remaining/ring.fadeOut)**1.5 : 1
+      const scale = bounds.width/900
+      data.push(ring.x,ring.y,1,0,(4+age*ring.speed)*scale,ring.thickness*scale/2,2,alpha*ring.opacity*fadeIn*fadeOut)
+      return true
+    })
+
+    canvas.hidden = !data.length
+    renderer(data,bounds,gameSettings.current.goldLines)
+    if (bursts.length || rings.length) frame = requestAnimationFrame(draw)
+    else clear()
+  }
+
+  function play(bounds,x,y,kind) {
+    const {goldLines:settings} = gameSettings.current
+    const {count,thickness,length,starSize,ringSpeed,ringThickness,ringOpacity,ringMaxClicks} = settings
+    const available = enforceLimits(settings)
+    const lineCount = kind!=='ring' && (starSize>0 || thickness>0 && length>0) ? Math.min(count,available) : 0
+    const addRing = kind!=='line' && rings.length<ringMaxClicks && ringThickness>0 && ringOpacity>0
+    if (!lineCount && !addRing) return
+    if (renderer===undefined) renderer = createGoldEffectsRenderer(canvas)
+    if (!renderer) return
+
+    getBounds = bounds
+    const started = performance.now()
+    if (lineCount) bursts.push({...newBurst(settings,lineCount),started})
+    if (addRing) {
+      rings.push({x,y,speed:ringSpeed,thickness:ringThickness,opacity:ringOpacity/100,started,
+        duration:settings.ringDuration,fadeIn:settings.ringFadeIn,fadeOut:settings.ringFadeOut})
+    }
+    if (frame===undefined) {
+      time = started
+      frame = requestAnimationFrame(draw)
+    }
+  }
+
+  function bindAuto(button,bounds) {
+    const timers = new Map()
+    function schedule(kind,limit) {
+      function fire() {
+        const {left,top,width,height} = bounds()
+        if (width>0 && height>0) {
+          play(bounds,left+Math.random()*width,top+Math.random()*height,kind)
+        }
+      }
+      function repeat() {
+        fire()
+        timers.set(kind,setTimeout(repeat,1000))
+      }
+      let remaining = limit
+      const interval = 3000/Math.max(1,limit)
+      function warmup() {
+        fire()
+        remaining--
+        timers.set(kind,remaining>0 ? setTimeout(warmup,interval) : setTimeout(repeat,interval+1000))
+      }
+      if (remaining>0) warmup()
+      else timers.set(kind,setTimeout(repeat,4000))
+    }
+    button.addEventListener('click',()=>{
+      const enabled = timers.size===0
+      button.setAttribute('aria-pressed',String(enabled))
+      if (enabled) {
+        const {lineMaxClicks,ringMaxClicks} = gameSettings.current.goldLines
+        schedule('line',lineMaxClicks)
+        schedule('ring',ringMaxClicks)
+      } else {
+        for (const timer of timers.values()) clearTimeout(timer)
+        timers.clear()
+      }
+    })
+  }
+
+  return {play,bindAuto}
+})()
+
+;
+'use strict'
+
 const successBackdrop = (() => {
   const backdrop = document.getElementById('success-backdrop')
   const cast = document.getElementById('cast')
+  const field = backdrop.parentElement
+  const playfield = document.getElementById('playfield')
   const successScenes = [
     'astral-caster','golden-astrolabe','phoenix-seal','orbital-atlas','ink-eclipse','lunar-reliquary',
     'ivory-star-compass','moon-over-spires','jade-lunar-veil','night-bloom-atlas','celestial-clockwork',
@@ -3706,20 +4190,24 @@ const successBackdrop = (() => {
   let visibleSuccessArt
   let successSceneRequest = 0
   let successFade
+  let backgroundDrop = 0
 
-  function alignLunarScene() {
-    const lunarScenes = backdrop.querySelectorAll('.lunar-reliquary')
-    if (!lunarScenes.length) return
-    const {left,top,width,height} = cast.getBoundingClientRect()
-    const bounds = backdrop.getBoundingClientRect()
-    for (const image of lunarScenes) {
-      image.style.left = (left+width/2-bounds.left)+'px'
-      image.style.top = (top+height/2-bounds.top)+'px'
-      // The shorter axis of the painted rim is 177 px in the 1120 px image.
-      image.style.width = (width*1.09*1120/177)+'px'
-    }
+  function alignBackdrop() {
+    const {bounds,area,positions:[center]} = pointLayout.read()
+    const fieldBounds = field.getBoundingClientRect()
+    const anchor = bounds.height*.57
+    backgroundDrop = playfield.getBoundingClientRect().height*Number(getComputedStyle(playfield).getPropertyValue('--spell-drop'))
+    backdrop.style.left = (area.left-fieldBounds.left)+'px'
+    backdrop.style.top = (center.y-fieldBounds.top-anchor-backgroundDrop)+'px'
+    backdrop.style.width = area.width+'px'
+    backdrop.style.height = bounds.height*1.57+'px'
+    backdrop.style.setProperty('--background-drop',backgroundDrop+'px')
+    backdrop.style.setProperty('--lunar-anchor',anchor+'px')
+    // The shorter axis of the painted rim is 177 px in the 1120 px image.
+    backdrop.style.setProperty('--lunar-width',cast.getBoundingClientRect().width*1.09*1120/177+'px')
   }
-  pointLayout.onChange(alignLunarScene)
+  pointLayout.onChange(alignBackdrop)
+  alignBackdrop()
 
   function refresh() {
     const {scale,opacity} = gameSettings.current.successBackground
@@ -3732,6 +4220,41 @@ const successBackdrop = (() => {
     const scenes = successScenes.filter(name=>name!==requestedSuccessScene)
     return scenes[Math.floor(Math.random()*scenes.length)]
   }
+
+  function artworkBounds() {
+    const {scale,opacity} = gameSettings.current.successBackground
+    const image = scale>0 && opacity>0 ? visibleSuccessArt : null
+    const frame = backdrop.getBoundingClientRect()
+    const box = image ? image.getBoundingClientRect() : frame
+    const game = field.getBoundingClientRect()
+    // The painted bitmap is centered by object-fit and shifted down inside the fixed mask.
+    const fit = image ? Math.min(box.width/image.naturalWidth,box.height/image.naturalHeight) : 1
+    const width = image ? image.naturalWidth*fit : frame.width
+    const height = image ? image.naturalHeight*fit : frame.height
+    const x = box.left+(box.width-width)/2
+    const y = box.top+(box.height-height)/2+(image?backgroundDrop:0)
+    const left = Math.max(frame.left,box.left,x,game.left)
+    const top = Math.max(frame.top,box.top,y,game.top)
+    const right = Math.min(frame.right,box.right,x+width,game.right)
+    const bottom = Math.min(frame.bottom,box.bottom,y+height,game.bottom)
+    const ellipse = rect => [rect.left-game.left+rect.width/2,rect.top-game.top+rect.height/2,rect.width/2,rect.height/2]
+    return {left:left-game.left,top:top-game.top,width:right-left,height:bottom-top,
+      viewport:[game.width,game.height],frameMask:ellipse(frame),imageMask:image?ellipse(box):[0,0,0,0]}
+  }
+
+  goldLines.bindAuto(document.getElementById('auto-effects'),artworkBounds)
+
+  field.addEventListener('click',event=>{
+    if (event.target.closest('button, select, input, a')) return
+
+    const {left,top,width,height} = artworkBounds()
+    const game = field.getBoundingClientRect()
+    const x = event.clientX-game.left-left
+    const y = event.clientY-game.top-top
+    if (width>0 && height>0 && x>=0 && x<=width && y>=0 && y<=height) {
+      goldLines.play(artworkBounds,left+x,top+y)
+    }
+  })
 
   function crossfadeSuccessArt(previous,incoming) {
     const {in:fadeIn,out:fadeOut} = gameSettings.current.successBackground
@@ -3796,7 +4319,6 @@ const successBackdrop = (() => {
     visibleSuccessArt = incoming
     if (incoming) {
       backdrop.append(incoming)
-      alignLunarScene()
       incoming.classList.add('visible')
     }
     crossfadeSuccessArt(previous,incoming)
@@ -3825,16 +4347,15 @@ const successBackdrop = (() => {
 
 const get = id => document.getElementById(id)
 const cast = get('cast')
+const singleButton = get('single-cast')
 const autoButton = get('auto-cast')
 const historyButton = get('history')
 const sound = get('sound')
 const effectsMode = get('effects-mode')
 const speedButton = get('speed')
-const modes = document.querySelectorAll('[data-count]')
-const castControls = document.querySelectorAll('#cast, #history, #restart, #effects-mode, #power button, #mana-balance, #base-cost, [data-count]')
+const castControls = document.querySelectorAll('#cast, #history, #restart, #effects-mode, #power button, #mana-balance, #base-cost, #single-cast, #batch-count, #batch-cast')
 const dialog = document.querySelector('dialog')
-const ledger = createLedger(!!get('debug'))
-let count = 1
+const ledger = createLedger(localVersion)
 let autoCasting = false
 let current
 let audio
@@ -3858,7 +4379,7 @@ function updateBalance() {
 
 function updateMana() {
   const mana = ledger.mana
-  const cost = ledger.cost(count)
+  const cost = ledger.cost(1)
   const short = mana.balance < cost
   updateBalance()
   get('cost').textContent = amount(cost)
@@ -3868,20 +4389,20 @@ function updateMana() {
   get('power').title = '每次成功回補 '+amount(ledger.refundPerHit())+' 法力'
   get('power-down').disabled = mana.power===1
   get('power-up').disabled = mana.power===ledger.maxPower
-  get('restart').hidden = !!get('debug') || mana.balance>=mana.baseCost
+  get('restart').hidden = localVersion || mana.balance>=mana.baseCost
   cast.disabled = short
-  autoButton.disabled = mana.balance < ledger.cost(1)
+  autoButton.disabled = short
 }
 
 function changePower(delta) {
   ledger.updateMana({power:ledger.mana.power+delta})
-  ready()
+  updateMana()
 }
 get('power-down').onclick = () => changePower(-1)
 get('power-up').onclick = () => changePower(1)
 get('restart').onclick = () => {
   ledger.resetMana()
-  ready()
+  updateMana()
 }
 updateMana()
 
@@ -3927,29 +4448,13 @@ function label(title, subtitle, style='') {
   get('action').textContent = subtitle
 }
 
-function readyLabel() {
-  label('施法',count===1?'':'× 1,000')
-  cast.setAttribute('aria-label',count===1?'施法一次':'施法一千次')
-}
-function ready() {
-  updateMana()
-  readyLabel()
-}
 function setAutoCasting(active) {
   autoCasting = active
   autoButton.setAttribute('aria-pressed',String(active))
   autoButton.textContent = active?'停止自動':'自動施法'
-  for (const mode of modes) {
-    mode.setAttribute('aria-pressed',String(!active && Number(mode.dataset.count)===count))
-  }
+  singleButton.setAttribute('aria-pressed',String(!active))
 }
-for (const mode of modes) {
-  mode.onclick = () => {
-    count = Number(mode.dataset.count)
-    setAutoCasting(false)
-    ready()
-  }
-}
+singleButton.onclick = () => cast.focus({preventScroll:true})
 autoButton.onclick = () => {
   if (autoCasting) {
     setAutoCasting(false)
@@ -3957,9 +4462,7 @@ autoButton.onclick = () => {
     return
   }
   if (autoButton.disabled || dialog.open || ledger.mana.balance<ledger.cost(1)) return
-  count = 1
   setAutoCasting(true)
-  ready()
   castSpell()
 }
 
@@ -3968,10 +4471,11 @@ const percent = bits => (hitCount(bits)*100/bits.length).toFixed(1)+'%'
 
 function listResults() {
   const rows = []
+  const digits = Math.max(4,String(current.length).length)
   for (let i=0;i<current.length;i++) {
     const hit = current[i] === '1'
     if (get('only').checked && !hit) continue
-    const number = String(i+1).padStart(4,'0')
+    const number = String(i+1).padStart(digits,'0')
     rows.push('<li class="'+(hit?'hit':'miss')+'"><span>#'+number+'</span><span>'+(hit?'✦　成功':'·　失敗')+'</span></li>')
   }
   get('details').innerHTML = rows.join('') || '<li>本批沒有成功紀錄</li>'
@@ -3979,28 +4483,35 @@ function listResults() {
 }
 get('only').onchange = listResults
 
-function panel(batch) {
+function panel(batch, simulation=false) {
   get('batch').hidden = !batch
   get('past').hidden = batch
-  get('heading').textContent = batch?'千次施法結果':'最近施法紀錄'
-  get('back').textContent = fromHistory?'返回紀錄':'返回法陣'
+  dialog.classList.toggle('simulation',simulation)
+  get('heading').textContent = simulation?'批次試算結果':batch?'批次施法結果':'最近施法紀錄'
+  get('back').textContent = simulation?'返回 DEBUG':fromHistory?'返回紀錄':'返回法陣'
   if (!dialog.open) dialog.showModal()
   dialog.scrollTop = 0
 }
 
-function showBatch(bits, archived) {
-  get('batch-mana').hidden = archived
+function showBatch(bits, projection) {
+  const manaSummary = get('batch-mana')
+  manaSummary.hidden = !projection
+  if (projection) {
+    const {cost,refund} = projection
+    const net = refund-cost
+    manaSummary.textContent = '預計消耗 '+amount(cost)+' · 返還 '+amount(refund)+' · 淨變動 '+(net>0?'+':'')+amount(net)+' 法力'
+  }
   current = bits
-  fromHistory = archived
+  fromHistory = !projection
   const hits = hitCount(bits)
   get('hits').textContent = hits.toLocaleString()
   get('rate').textContent = percent(bits)
   get('stars').innerHTML = Array.from(bits,(v,i) => v==='1'
     ? '<i class="lit" style="animation-delay:-'+(i%19)/10+'s"></i>' : '<i></i>').join('')
-  get('misses').textContent = '共 1,000 次 · 失敗 '+(1000-hits)+' 次'
+  get('misses').textContent = '共 '+amount(bits.length)+' 次 · 失敗 '+amount(bits.length-hits)+' 次'
   get('only').checked = false
   listResults()
-  panel(true)
+  panel(true,!!projection)
   get('details').scrollTop = 0
 }
 
@@ -4015,13 +4526,13 @@ function showHistory() {
     row.className = 'record'
     const title = document.createElement('span')
     const value = document.createElement('span')
-    title.textContent = (i===0?'最新':String(i+1).padStart(2,'0'))+'　'+(bits.length===1?'單次':'千次')
+    title.textContent = (i===0?'最新':String(i+1).padStart(2,'0'))+'　'+(bits.length===1?'單次':amount(bits.length)+' 次')
     if (bits.length===1) {
       value.textContent = bits==='1'?'✦　成功':'失敗'
       if (bits==='1') li.className = 'hit'
     } else {
       value.textContent = '成功 '+hitCount(bits)+' 次 · '+percent(bits)+'　›'
-      row.onclick = () => showBatch(bits,true)
+      row.onclick = () => showBatch(bits)
     }
     row.append(title,value)
     li.append(row)
@@ -4032,13 +4543,12 @@ function showHistory() {
 historyButton.onclick = showHistory
 get('back').onclick = () => fromHistory ? showHistory() : dialog.close()
 get('close').onclick = () => dialog.close()
-dialog.onclose = () => { if (count===1000) ready() }
 
 function castSpell() {
   if (cast.disabled || dialog.open) return
-  const result = ledger.begin(count,gameSettings.current.baseRate)
+  const result = ledger.begin(gameSettings.current.baseRate)
   if (!result) return
-  const {bits,hits,cost,refund,power} = result
+  const {hits,cost,refund,power} = result
   const automatic = autoCasting
   updateBalance()
   const delay = 2200
@@ -4048,7 +4558,7 @@ function castSpell() {
     autoButton.disabled = disabled && !autoCasting
   }
   lock(true)
-  label('施法中',count===1?'':'× 1,000','casting')
+  label('施法中','','casting')
   chime([220,330,440,554,660,880],ritual.speed)
   ritual.charge(delay, power, async () => {
     ledger.reveal(result)
@@ -4056,28 +4566,22 @@ function castSpell() {
     const hit = hits>0
     if (hit) successBackdrop.reveal()
     chime(hit?[523,659,784,1046,1318]:[293,220],ritual.speed)
-    if (bits.length===1) {
-      const title = hit?'成功':'失敗'
-      label(title,hit?'+'+amount(refund):'',hit?'win single-result':'lose single-result')
-      get('live').textContent = title+'，消耗 '+amount(cost)+' 法力，回補 '+amount(refund)
-      if (automatic && ledger.mana.balance < ledger.cost(1)) {
-        setAutoCasting(false)
-        autoButton.disabled = true
-        get('live').textContent += '。法力不足，自動施法已停止'
-      }
-    } else {
-      label(String(hits),'次成功',hit?'win':'lose')
-      get('batch-mana').textContent = '消耗 '+amount(cost)+' 法力 · 回補 '+amount(refund)
-      get('live').textContent = '成功 '+hits+' 次，實際成功率 '+percent(bits)
+    const title = hit?'成功':'失敗'
+    label(title,hit?'+'+amount(refund):'',hit?'win single-result':'lose single-result')
+    get('live').textContent = title+'，消耗 '+amount(cost)+' 法力，回補 '+amount(refund)
+    if (automatic && ledger.mana.balance < ledger.cost(1)) {
+      setAutoCasting(false)
+      autoButton.disabled = true
+      get('live').textContent += '。法力不足，自動施法已停止'
     }
     for (const [phase,seconds] of Object.entries(gameSettings.current.resultTiming)) {
       cast.style.setProperty('--result-'+phase,seconds+'s')
     }
-    const effectsFinished = ritual.reveal(hit,automatic || bits.length>1)
+    const effectsFinished = ritual.reveal(hit,automatic)
     const resultAnimations = cast.getAnimations({subtree:true})
       .filter(animation=>animation.animationName?.startsWith('result-'))
     await Promise.allSettled(resultAnimations.map(animation=>animation.finished))
-    readyLabel()
+    label('施法','')
     await effectsFinished
     lock(false)
     updateMana()
@@ -4085,11 +4589,392 @@ function castSpell() {
       castSpell()
     } else if (!automatic) {
       cast.focus({preventScroll:true})
-      if (bits.length>1) showBatch(bits,false)
     }
   })
 }
 cast.onclick = castSpell
+
+;
+'use strict'
+
+const settings = get('settings')
+const form = settings.querySelector('form')
+const tabs = [...get('settings-tabs').querySelectorAll('[role="tab"]')]
+const probability = get('probability')
+const slider = get('slider')
+const batchCountInput = get('batch-count')
+const batchCountKey = 'voidcaster.batchCount'
+batchCountInput.max = ledger.maxBatchCount
+const lastBatchCount = localVersion ? gameStorage.read(batchCountKey) : null
+if (Number.isInteger(lastBatchCount) && lastBatchCount>=Number(batchCountInput.min) && lastBatchCount<=ledger.maxBatchCount) {
+  batchCountInput.value = lastBatchCount
+}
+const resultSizeInput = get('result-size')
+const backgroundFields = {
+  scale:get('background-scale'),opacity:get('background-opacity'),
+  in:get('background-in'),out:get('background-out')
+}
+const novaFields = {delay:get('nova-delay'),life:get('nova-life'),count:get('nova-count'),speed:get('nova-speed')}
+const goldFields = {
+  count:get('gold-count'),thickness:get('gold-thickness'),length:get('gold-length'),
+  speed:get('gold-speed'),variation:get('gold-variation'),starSize:get('gold-star-size'),
+  ringSpeed:get('gold-ring-speed'),ringThickness:get('gold-ring-thickness'),ringOpacity:get('gold-ring-opacity'),
+  ringDuration:get('gold-ring-duration'),ringFadeIn:get('gold-ring-fade-in'),ringFadeOut:get('gold-ring-fade-out'),
+  lineMaxClicks:get('gold-line-max-clicks'),ringMaxClicks:get('gold-ring-max-clicks'),
+  lineColor:get('gold-line-color'),ringColor:get('gold-ring-color')
+}
+const flameFields = {
+  scale:get('flame-scale'),turbulence:get('flame-turbulence'),noiseScale:get('flame-noise-scale'),
+  speed:get('flame-speed'),fade:get('flame-fade'),offset:get('flame-offset'),
+  opacity:get('flame-opacity'),additive:get('flame-additive')
+}
+const {layerOrder,timingKeys} = gameSettings
+const fields = {}
+const pointPicker = get('point-picker')
+const pointTable = get('point-settings')
+const pointNote = get('point-note')
+const pickPrompt = pointNote.textContent
+let pickingPoint = null
+
+function updateBackgroundPreview() {
+  if (settings.open && !get('panel-result').hidden) {
+    successBackdrop.ensurePreview()
+  } else {
+    successBackdrop.restore()
+  }
+}
+get('preview-background').onclick = successBackdrop.previewNext
+
+function selectTab(active) {
+  for (const tab of tabs) {
+    const selected = tab===active
+    tab.setAttribute('aria-selected',String(selected))
+    tab.tabIndex = selected ? 0 : -1
+    get(tab.getAttribute('aria-controls')).hidden = !selected
+  }
+  if (active.id!=='tab-points') stopPicking()
+  updateBackgroundPreview()
+  updatePointPicker()
+}
+
+for (const [index,tab] of tabs.entries()) {
+  tab.onclick = () => selectTab(tab)
+  tab.onkeydown = event => {
+    let next
+    if (event.key==='ArrowLeft') next = tabs[(index+tabs.length-1)%tabs.length]
+    else if (event.key==='ArrowRight') next = tabs[(index+1)%tabs.length]
+    else if (event.key==='Home') next = tabs[0]
+    else if (event.key==='End') next = tabs.at(-1)
+    else return
+    event.preventDefault()
+    selectTab(next)
+    next.focus()
+  }
+}
+form.addEventListener('invalid',event => {
+  // Reveal the first invalid field so the browser can focus it.
+  if (event.target!==form.querySelector('input:invalid')) return
+  selectTab(get(event.target.closest('[role="tabpanel"]').getAttribute('aria-labelledby')))
+},true)
+
+for (const [index, key] of timingKeys.entries()) {
+  const name = key==='halo' ? '暈光' : '第 '+(index+1)+' 層'
+  const title = document.createElement('span')
+  title.textContent = name
+  get('timings').append(title)
+  fields[key] = {}
+  for (const [field, label] of [['delay','延遲秒數'],['life','存續秒數'],['scale','縮放百分比']]) {
+    const input = document.createElement('input')
+    input.type = 'number'
+    input.inputMode = 'decimal'
+    input.min = '0'
+    input.step = field==='scale' ? '1' : '0.01'
+    if (field==='scale') input.max = '300'
+    input.required = true
+    input.id = key+'-'+field
+    input.setAttribute('aria-label',name+label)
+    get('timings').append(input)
+    fields[key][field] = input
+  }
+}
+
+function fillTimings(values) {
+  for (const [key, inputs] of Object.entries(fields)) {
+    inputs.delay.value = values[key].delay/1000
+    inputs.life.value = values[key].life/1000
+    inputs.scale.value = values[key].scale
+  }
+}
+
+function fillNova(values) {
+  for (const [key,input] of Object.entries(novaFields)) input.value = values[key]
+}
+
+function fillMana(values) {
+  get('mana-balance').value = values.balance
+  get('base-cost').value = values.baseCost
+}
+
+function showResultSize() {
+  cast.style.setProperty('--result-size',String(gameSettings.current.resultSize/100))
+}
+
+const pointRows = gameSettings.current.points.map((point,index)=>{
+  const label = '第 '+(index+1)+' 陣'
+  const pick = document.createElement(index===0?'span':'button')
+  pick.textContent = label
+  if (index>0) {
+    pick.type = 'button'
+    pick.setAttribute('aria-label',label+'，選擇位置')
+    pick.setAttribute('aria-pressed','false')
+    pick.onclick = () => {
+      if (pickingPoint===index) stopPicking()
+      else {
+        pickingPoint = index
+        pointNote.textContent = '請在遊戲畫面點選'+label+'的位置。'
+      }
+      updatePointPicker()
+    }
+  }
+  pointTable.append(pick)
+  const inputs = {}
+  for (const [field,name] of [['min','最小縮放'],['max','最大縮放'],['count','開啟層數'],['delay','延遲秒數']]) {
+    const input = document.createElement('input')
+    input.id = 'point-'+(index+1)+'-'+field
+    input.type = 'number'
+    input.inputMode = 'numeric'
+    input.step = '1'
+    input.min = field==='count'?'1':'10'
+    if (field==='count') input.max = String(layerOrder.length)
+    if (field==='delay') {
+      input.inputMode = 'decimal'
+      input.step = '0.01'
+      input.min = '0'
+      input.max = String(gameSettings.pointDelayLimit/1000)
+    }
+    input.required = true
+    input.dataset.point = index
+    input.setAttribute('aria-label',label+name)
+    inputs[field] = input
+    pointTable.append(input)
+  }
+  const halo = document.createElement('input')
+  halo.id = 'point-'+(index+1)+'-halo'
+  halo.type = 'checkbox'
+  halo.dataset.point = index
+  halo.setAttribute('aria-label',label+'暈光')
+  inputs.halo = halo
+  pointTable.append(halo)
+  const marker = document.createElement('span')
+  marker.textContent = index+1
+  pointPicker.append(marker)
+  return {pick,inputs,marker}
+})
+
+function updatePointPicker() {
+  const show = settings.open && !get('panel-points').hidden
+  pointPicker.hidden = !show
+  if (!show) return
+  const {area,positions} = pointLayout.read()
+  for (const field of ['left','top','width','height']) pointPicker.style[field] = area[field]+'px'
+  pointPicker.classList.toggle('picking',pickingPoint!==null)
+  for (const [index,{pick,marker}] of pointRows.entries()) {
+    const selected = index===pickingPoint
+    if (index>0) pick.setAttribute('aria-pressed',String(selected))
+    marker.classList.toggle('selected',selected)
+    marker.style.left = (positions[index].x-area.left)+'px'
+    marker.style.top = (positions[index].y-area.top)+'px'
+  }
+}
+
+function stopPicking() {
+  pickingPoint = null
+  pointNote.textContent = pickPrompt
+}
+
+function updatePoint(index,patch) {
+  const points = [...gameSettings.current.points]
+  points[index] = {...points[index],...patch}
+  gameSettings.update({points})
+  updatePointPicker()
+}
+
+pointPicker.onclick = event => {
+  if (pickingPoint===null) return
+  const index = pickingPoint
+  const position = pointLayout.positionAt(event.clientX,event.clientY)
+  stopPicking()
+  updatePoint(index,position)
+}
+pointLayout.onChange(updatePointPicker)
+
+function fillPointInputs() {
+  const {points} = gameSettings.current
+  for (const [index,{inputs}] of pointRows.entries()) {
+    for (const [field,input] of Object.entries(inputs)) {
+      if (input.type==='checkbox') input.checked = points[index][field]
+      else if (field==='delay') input.value = points[index].delay/1000
+      else input.value = points[index][field]
+      input.setCustomValidity('')
+    }
+  }
+  showLayerLimits()
+}
+
+function showLayerLimits() {
+  for (const [index,{inputs}] of pointRows.entries()) {
+    const layers = gameSettings.layerCount(index)
+    inputs.count.title = '播放時最多開啟 '+layers+' 層'
+  }
+}
+
+function applyPointInput(input,commit=false) {
+  const index = Number(input.dataset.point)
+  const {min,max,count,delay,halo} = pointRows[index].inputs
+  if (input===halo) {
+    updatePoint(index,{halo:halo.checked})
+  } else if (input===delay) {
+    if (!delay.validity.valid) return
+    updatePoint(index,{delay:Math.round(delay.valueAsNumber*1000)})
+  } else if (input===count) {
+    if (!count.validity.valid) return
+    updatePoint(index,{count:count.valueAsNumber})
+    showLayerLimits()
+  } else {
+    for (const bound of [min,max]) {
+      bound.setCustomValidity('')
+      if (bound.validity.valid && !Number.isSafeInteger(bound.valueAsNumber)) {
+        bound.setCustomValidity('請輸入可精確儲存的整數百分比。')
+      }
+    }
+    if (!min.validity.valid || !max.validity.valid) return
+    if (min.valueAsNumber>max.valueAsNumber) {
+      if (!commit) {
+        input.setCustomValidity('完成輸入後，另一端會同步調整。')
+        return
+      }
+      const other = input===min ? max : min
+      other.value = input.value
+    }
+    updatePoint(index,{min:min.valueAsNumber,max:max.valueAsNumber})
+  }
+}
+
+function fillSettings() {
+  const {baseRate,resultSize,resultTiming,successBackground,timings,flame,goldLines:gold} = gameSettings.current
+  probability.value = slider.value = baseRate
+  fillMana(ledger.mana)
+  fillTimings(timings)
+  fillNova(gameSettings.novaAt(innerWidth))
+  for (const [key,input] of Object.entries(goldFields)) input.value = gold[key]
+  for (const [key,input] of Object.entries(flameFields)) {
+    if (input.type==='checkbox') input.checked = flame[key]
+    else input.value = flame[key] ?? resultTiming.out
+  }
+  orbFlame.refresh()
+  resultSizeInput.value = resultSize
+  showResultSize()
+  for (const [phase,seconds] of Object.entries(resultTiming)) get('result-'+phase).value = seconds
+  for (const [key,input] of Object.entries(backgroundFields)) input.value = successBackground[key]
+  successBackdrop.refresh()
+  fillPointInputs()
+}
+fillSettings()
+
+const debugButton = get('debug')
+function closeSettings() {
+  settings.close()
+  debugButton.setAttribute('aria-expanded','false')
+  stopPicking()
+  updateBackgroundPreview()
+  pointLayout.invalidate()
+}
+debugButton.onclick = () => {
+  if (settings.open) {
+    closeSettings()
+    return
+  }
+  fillSettings()
+  const status = get('preset-status')
+  if (status) status.textContent = ''
+  settings.show()
+  debugButton.setAttribute('aria-expanded','true')
+  tabs.find(tab=>tab.tabIndex===0).focus()
+  updateBackgroundPreview()
+  pointLayout.invalidate()
+}
+get('cancel').onclick = closeSettings
+batchCountInput.onchange = () => {
+  if (localVersion && batchCountInput.validity.valid) gameStorage.write(batchCountKey,batchCountInput.valueAsNumber)
+}
+get('batch-cast').onclick = () => {
+  if (!batchCountInput.reportValidity()) return
+  const result = ledger.simulate(batchCountInput.valueAsNumber,gameSettings.current.baseRate)
+  if (result) showBatch(result.bits,result)
+}
+settings.onkeydown = event => {
+  if (event.key==='Escape') {
+    event.preventDefault()
+    if (pickingPoint!==null) {
+      stopPicking()
+      updatePointPicker()
+    } else {
+      closeSettings()
+      debugButton.focus()
+    }
+  }
+}
+
+function applySetting(input) {
+  const value = input.type==='checkbox' ? input.checked : input.type==='color' ? input.value : input.valueAsNumber
+  if (input.disabled || !input.validity.valid || (typeof value==='number' && !Number.isFinite(value))) return
+  if (input===probability) {
+    slider.value = value
+    gameSettings.update({baseRate:value})
+  } else if (input===resultSizeInput) {
+    gameSettings.update({resultSize:value})
+    showResultSize()
+  } else if (input.id.startsWith('result-')) {
+    const phase = input.id.slice('result-'.length)
+    gameSettings.update({resultTiming:{...gameSettings.current.resultTiming,[phase]:value}})
+    if (phase==='out' && gameSettings.current.flame.fade===undefined) flameFields.fade.value = value
+  } else if (input.id.startsWith('background-')) {
+    const field = input.id.slice('background-'.length)
+    gameSettings.update({successBackground:{...gameSettings.current.successBackground,[field]:value}})
+    successBackdrop.refresh()
+  } else if (input.id==='mana-balance' || input.id==='base-cost') {
+    ledger.updateMana(input.id==='mana-balance'?{balance:value}:{baseCost:value})
+    updateMana()
+  } else if (get('timings').contains(input)) {
+    const [layer, field] = input.id.split('-')
+    const timings = {...gameSettings.current.timings}
+    timings[layer] = {...timings[layer],[field]:field==='scale' ? value : Math.round(value*1000)}
+    gameSettings.update({timings})
+  } else if (get('nova').contains(input)) {
+    const nova = {...gameSettings.novaAt(innerWidth),[input.id.slice(5)]:value}
+    gameSettings.update({nova})
+  } else if (get('panel-gold').contains(input)) {
+    const field = Object.keys(goldFields).find(key=>goldFields[key]===input)
+    gameSettings.update({goldLines:{...gameSettings.current.goldLines,[field]:value}})
+  } else if (get('flame-settings').contains(input)) {
+    const field = Object.keys(flameFields).find(key=>flameFields[key]===input)
+    const flame = {...gameSettings.current.flame,[field]:value}
+    gameSettings.update({flame})
+    orbFlame.refresh()
+  }
+}
+form.oninput = event => {
+  if (event.target.matches('[data-point]')) {
+    applyPointInput(event.target)
+    return
+  }
+  if (event.target===slider) probability.value = slider.value
+  applySetting(event.target===slider ? probability : event.target)
+}
+form.onchange = event => {
+  if (event.target.matches('input[type="number"][data-point]')) applyPointInput(event.target,true)
+}
+form.onsubmit = event => event.preventDefault()
 
 </script>
 </body>
